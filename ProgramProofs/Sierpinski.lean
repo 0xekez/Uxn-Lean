@@ -160,11 +160,11 @@ theorem correct (k : Nat) (hk : k < 8) :
           rcases hr with ⟨hr0, hr1, hr2, hr3⟩
           simp at hr0 hr1 hr2 hr3 hw0 hw1 hw2
           refine ⟨Function.update (Function.update (Function.update w 3 1) 2 (p - 1)) 3 (p - 1), ?_, ?_⟩
-          · symbolic_steps 5 [respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3, hw0, hw1,
+          · symbolic_steps 5 [Uxn.Host.State.respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3, hw0, hw1,
               hw2]
-            simp only [BitVec.sub_eq_add_neg]
-            split <;> rename_i hz <;>
-              simp [evaluate, Uxn.Host.State.write, uxn_state, uxn_step, narrow_add, vm, Code.read hc, rom, hz, writeStdout, bind_assoc]
+            by_cases hz : p - 1 = 0 <;> simp [BitVec.sub_eq_add_neg] at hz <;>
+              simp [evaluate, Uxn.Host.State.write, uxn_state, uxn_step, narrow_add, vm,
+                Code.read hc, rom, hz, writeStdout, bind_assoc]
           · simp [hw0, hw1, BitVec.sub_eq_add_neg]
 
         induction p generalizing w host with
@@ -214,7 +214,7 @@ theorem correct (k : Nat) (hk : k < 8) :
           · simp at hz
             refine ⟨?_, ?_, ?_, ?_, ?_⟩
             rotate_left 2
-            · symbolic_steps 7 [respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3, hw0, hw1,
+            · symbolic_steps 7 [Uxn.Host.State.respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3, hw0, hw1,
                 hw2, BitVec.and_comm, hz]
               simp [evaluate, vm, machine, hz, write_overwrite, writeStdout, bind_assoc]
               rfl
@@ -223,7 +223,7 @@ theorem correct (k : Nat) (hk : k < 8) :
           · simp at hz
             refine ⟨?_, ?_, ?_, ?_, ?_⟩
             rotate_left 2
-            · symbolic_steps 5 [respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3, hw0, hw1,
+            · symbolic_steps 5 [Uxn.Host.State.respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3, hw0, hw1,
                 hw2, BitVec.and_comm, hz]
               simp [evaluate, vm, machine, hz, write_overwrite, writeStdout, bind_assoc]
               rfl
@@ -287,7 +287,7 @@ theorem correct (k : Nat) (hk : k < 8) :
         simp at hr0 hr1 hr2 hr3
         refine ⟨?_, ?_, ?_⟩
         rotate_left 1
-        · symbolic_steps 3 [respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3]
+        · symbolic_steps 3 [Uxn.Host.State.respond, deo_stdout, narrow_add, vm, Code.read hc, rom, hr0, hr1, hr2, hr3]
           simp [evaluate, vm, machine, writeStdout, bind_assoc]
           rfl
         · simp [masks, hr0, hr1, hr2, hr3]

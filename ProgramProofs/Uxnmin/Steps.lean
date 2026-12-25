@@ -7,7 +7,7 @@ open Uxn Uxn.Host
 /-- A finite sequence of host transitions that perform no IO. -/
 inductive PureReaches : Uxn.Host.State → Uxn.Host.State → Prop where
   | refl (state) : PureReaches state state
-  | head {state middle final} : state.next = some (pure middle) →
+  | head {state middle final} : state.next = some (.step middle) →
       PureReaches middle final → PureReaches state final
 
 theorem PureReaches.trans {state middle final : Uxn.Host.State}
@@ -18,7 +18,7 @@ theorem PureReaches.trans {state middle final : Uxn.Host.State}
   | head step _ rest => exact .head step (rest last)
 
 theorem PureReaches.prepend {state middle : Uxn.Host.State} {property : Uxn.Host.State → Prop}
-    (step : state.next = some (pure middle))
+    (step : state.next = some (.step middle))
     (tail : ∃ final, PureReaches middle final ∧ property final) :
     ∃ final, PureReaches state final ∧ property final := by
   obtain ⟨final, steps, property⟩ := tail
@@ -52,8 +52,8 @@ theorem Host.Reaches.evaluating {vm final : Uxn.State}
 /-- The result of a successful instruction is installed in the live host state. -/
 theorem next_of_step {state updated : Uxn.Host.State} {vm : Uxn.State} {after : ReturnTo}
     (control : state.control = .evaluating after)
-    (step : Uxn.Host.step state.vm state = pure (.next vm, updated)) :
-    state.next = some (pure { updated with vm }) := by
+    (step : Uxn.Host.step state.vm state = .step (.next vm, updated)) :
+    state.next = some (.step { updated with vm }) := by
   simp only [Uxn.Host.State.next, control, step]
   rfl
 
@@ -69,8 +69,8 @@ theorem configuration_next_pure {state : Uxn.Host.State} {vm : Uxn.State}
 /-- A BRK finishes the current evaluation and selects its saved continuation. -/
 theorem next_of_brk {state updated : Uxn.Host.State} {vm : Uxn.State} {after : ReturnTo}
     (control : state.control = .evaluating after)
-    (step : Uxn.Host.step state.vm state = pure (.brk vm, updated)) :
-    state.next = some (pure { updated with vm, control := .console (match after with
+    (step : Uxn.Host.step state.vm state = .step (.brk vm, updated)) :
+    state.next = some (.step { updated with vm, control := .console (match after with
       | .arguments args => if updated.consoleVector == 0 then .done else .arguments args
       | .console work => work) }) := by
   cases after <;> simp only [Uxn.Host.State.next, control, step] <;> rfl

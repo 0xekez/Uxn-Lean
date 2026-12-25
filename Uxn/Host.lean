@@ -75,6 +75,104 @@ def initialState (rom : ByteArray) (args : List String := []) : State :=
      control := .evaluating (.arguments args) } : State).write
        Port.Console.type (if args.isEmpty then 0 else 1)
 
+inductive Write where
+  | stdout (byte : UInt8)
+  | stderr (byte : UInt8)
+  deriving DecidableEq, Repr
+
+/-- A host transition needs at most one interaction with the outside world. -/
+inductive Action (α : Type) where
+  | step (next : α)
+  | input (resume : Option UInt8 → α)
+  | output (write : Write) (next : α)
+  | readFile (mem : Memory) (file : File) (limit : USize)
+      (resume : Option (File.Handle × ByteArray) → α)
+
+def Action.map (f : α → β) : Action α → Action β
+  | .step x => .step (f x)
+  | .input k => .input (f ∘ k)
+  | .output w x => .output w (f x)
+  | .readFile mem file limit k => .readFile mem file limit (f ∘ k)
+
+private def State.readFile (s : State) (mem : Memory) (k : Patch → State → α) : Action α :=
+  let address := s.readWord Port.File.read
+  .readFile mem s.file (min s.file.length.toNat (0x10000 - address.toNat)).toUSize fun
+    | none => k {} (s.writeWord Port.File.success 0)
+    | some (handle, bytes) =>
+      -- A positive-length read at EOF releases the handle so the next read reopens it.
+      k { ramWrites := bytes.data.toList.zipIdx.map fun (byte, i) =>
+            (address + BitVec.ofNat 16 i, byte.toBitVec) }
+        { s.writeWord Port.File.success (BitVec.ofNat 16 bytes.size) with
+          file.handle := if s.file.length != 0 && bytes.isEmpty then none else some handle }
+
+def State.deo (s : State) (mem : Memory) (port value : Byte)
+    (k : Patch → State → α) : Action α :=
+  let s := s.write port value
+  match port with
+  | Port.Console.vectorLow => .step (k {} { s with consoleVector := s.readWord Port.Console.vector })
+  | Port.Console.write => .output (.stdout (UInt8.ofBitVec value)) (k {} s)
+  | Port.Console.error => .output (.stderr (UInt8.ofBitVec value)) (k {} s)
+  | Port.File.nameLow => .step (k {} { s.writeWord Port.File.success 0 with
+      file := { s.file with name := some (s.readWord Port.File.name), handle := none } })
+  | Port.File.lengthLow => .step (k {} { s with file.length := s.readWord Port.File.length })
+  | Port.File.readLow => s.readFile mem k
+  | _ => .step (k {} s)
+
+def State.respond (s : State) (mem : Memory) (r : Request)
+    (k : Reply r → State → α) : Action α :=
+  match r with
+  | .read8 port => .step (k ⟨s.read port, {}⟩ s)
+  | .read16 port => .step (k ⟨s.readWord port, {}⟩ s)
+  | .write8 port value => s.deo mem port value fun patch => k ⟨(), patch⟩
+  | .write16 port low high =>
+    (s.write port high).deo mem (port + 1) low fun patch => k ⟨(), patch⟩
+
+/-- One VM instruction, before routing BRK to its host continuation. -/
+def step (vm : Uxn.State) (s : State) : Action (Outcome × State) :=
+  match Uxn.step vm with
+  | .done result => .step (result, s)
+  | .request r vm k => s.respond vm.mem r fun reply t => (k reply, t)
+
+/-- Select the next argument, or stdin when there are no arguments left. -/
+def Console.arguments : List String → Console
+  | [] => .input
+  | arg :: args => .argument arg.toUTF8.data.toList args
+
+def State.resume (s : State) (after : ReturnTo) : Outcome → State
+  | .next vm => { s with vm }
+  | .brk vm => { s with vm, control := .console (match after with
+      | .arguments args => if s.consoleVector == 0 then .done else .arguments args
+      | .console work => work) }
+
+/-- Describe one transition. Only a completed console loop returns none. -/
+def State.next (s : State) : Option (Action State) :=
+  match s.control with
+  | .evaluating after =>
+    some ((step s.vm s).map fun (result, t) => t.resume after result)
+  | .delivering value kind after =>
+    let s := (s.write Port.Console.read value).write Port.Console.type kind
+    -- Clearing the vector skips callbacks but still consumes input.
+    if s.consoleVector == 0 then
+      some (.step { s with control := .console after })
+    else
+      some (.step { s with vm.pc := s.consoleVector, control := .evaluating (.console after) })
+  | .console (.argument bytes args) =>
+    -- The separator is delivered even if the preceding callback set the halt flag.
+    let separator := Control.delivering 10 (if args.isEmpty then 4 else 3) (.arguments args)
+    some (.step { s with control := match bytes with
+      | b :: bs => if s.read Port.System.state == 0 && b != 0 then
+          .delivering b.toBitVec 2 (.argument bs args)
+        else separator
+      | [] => separator })
+  | .console .input =>
+    -- Host halt also delivers the final event, without reading stdin.
+    let eof := { s with control := .delivering 10 4 .done }
+    if s.read Port.System.state != 0 then some (.step eof)
+    else some (.input fun
+      | none => eof
+      | some byte => { s with control := .delivering byte.toBitVec 1 .input })
+  | .console .done => none
+
 def load (handle : IO.FS.Handle) (args : List String := [])
     (limit : Nat := 0xff00) : IO State := do
   return initialState (← handle.read limit.toUSize) args
@@ -91,92 +189,28 @@ private def fileName (mem : Memory) (address : Word) : Option String := Id.run d
     bytes := bytes.push byte
   return none
 
-private def readFile (mem : Memory) : StateT State IO Patch := do
-  modify (·.writeWord Port.File.success 0)
-  let file := (← get).file
-  let some name := file.name | return {}
+private def File.read (file : File) (mem : Memory) (limit : USize) :
+    IO (Option (File.Handle × ByteArray)) := do
+  let some address := file.name | return none
   try
     let handle ← match file.handle with
       | some handle => pure handle
       | none =>
-        match fileName mem name with
-        | none => throw (IO.userError "invalid file name")
-        | some name => File.Handle.open name
-    modify fun s => { s with file := { file with handle := some handle } }
-    let address := (← get).readWord Port.File.read
-    let bytes ← handle.read (min file.length.toNat (0x10000 - address.toNat)).toUSize
-    -- Like uxn2, release the handle on a positive-length EOF read so the next read reopens it.
-    if file.length != 0 && bytes.isEmpty then
-      modify fun s => { s with file.handle := none }
-    modify (·.writeWord Port.File.success (BitVec.ofNat 16 bytes.size))
-    return { ramWrites := bytes.data.toList.zipIdx |>.map fun (byte, i) =>
-      (address + BitVec.ofNat 16 i, byte.toBitVec) }
-  catch _ => return {}
+        let some name := fileName mem address | return none
+        File.Handle.open name
+    return some (handle, ← handle.read limit)
+  catch _ => return none
 
-def deo (mem : Memory) (port value : Byte) : StateT State IO Patch := do
-  modify (·.write port value)
-  match port with
-  | Port.Console.vectorLow => modify fun s => { s with consoleVector := s.read Port.Console.vector ++ value }
-  | Port.Console.write => (← IO.getStdout).write ⟨#[UInt8.ofBitVec value]⟩
-  | Port.Console.error => (← IO.getStderr).write ⟨#[UInt8.ofBitVec value]⟩
-  | Port.File.nameLow => modify fun s => { s.writeWord Port.File.success 0 with
-      file := { s.file with name := some (s.readWord Port.File.name), handle := none } }
-  | Port.File.lengthLow => modify fun s => { s with file.length := s.readWord Port.File.length }
-  | Port.File.readLow => return ← readFile mem
-  | _ => pure ()
-  return {}
+def Write.run : Write → IO Unit
+  | .stdout b => do (← IO.getStdout).write ⟨#[b]⟩
+  | .stderr b => do (← IO.getStderr).write ⟨#[b]⟩
 
-def respond (mem : Memory) (request : Request) : StateT State IO (Reply request) :=
-  match request with
-  | .read8 port => do return { reply := (← get).read port, patch := {} }
-  | .read16 port => do return { reply := (← get).readWord port, patch := {} }
-  | .write8 port value => do return { reply := (), patch := ← deo mem port value }
-  | .write16 port low high => do
-    modify (·.write port high)
-    return { reply := (), patch := ← deo mem (port + 1) low }
-
-def step (vm : Uxn.State) : StateT State IO Outcome :=
-  match Uxn.step vm with
-  | .done outcome => pure outcome
-  | .request request vm resume => resume <$> respond vm.mem request
-
-/-- Select the next argument, or stdin when there are no arguments left. -/
-def Console.arguments : List String → Console
-  | [] => .input
-  | arg :: args => .argument arg.toUTF8.data.toList args
-
-/-- One host transition: a VM instruction, an input read, or console delivery
-and routing. -/
-def State.next (s : State) : Option (IO State) :=
-  match s.control with
-  | .evaluating after => some do
-      match ← step s.vm s with
-      | (.next vm, s) => return { s with vm }
-      | (.brk vm, s) => return { s with vm, control := .console (match after with
-          | .arguments args => if s.consoleVector == 0 then .done else .arguments args
-          | .console work => work) }
-  | .delivering value kind after => some do
-      let s := (s.write Port.Console.read value).write Port.Console.type kind
-      -- Once the console loop has started, clearing the vector skips
-      -- callbacks but does not stop input consumption.
-      if s.consoleVector == 0 then
-        return { s with control := .console after }
-      else
-        return { s with vm.pc := s.consoleVector, control := .evaluating (.console after) }
-  | .console (.argument bytes args) => some do
-      if let byte :: bytes := bytes then
-        if s.read Port.System.state == 0 && byte != 0 then
-          return { s with control := .delivering byte.toBitVec 2 (.argument bytes args) }
-      -- The separator is delivered even if the preceding callback set the halt flag.
-      return { s with control := .delivering 10 (if args.isEmpty then 4 else 3) (.arguments args) }
-  | .console .input => some do
-      if s.read Port.System.state == 0 then
-        -- An empty read is EOF; a NUL byte is still a console event.
-        if let some byte := (← (← IO.getStdin).read 1)[0]? then
-          return { s with control := .delivering byte.toBitVec 1 .input }
-      -- EOF and host halt both deliver the final console event before returning.
-      return { s with control := .delivering 10 4 .done }
-  | .console .done => none
+/-- Interpret a single action using the process streams and filesystem. -/
+def Action.run : Action α → IO α
+  | .step next => pure next
+  | .input resume => do return resume (← (← IO.getStdin).read 1)[0]?
+  | .output write next => do write.run; return next
+  | .readFile mem file limit resume => do return resume (← file.read mem limit)
 
 /-- Execute until completion or budget exhaustion of fuel. -/
 def State.run (state : State) (fuel : Option Nat := none) : IO State := do
@@ -184,7 +218,7 @@ def State.run (state : State) (fuel : Option Nat := none) : IO State := do
   match state.next with
   | none => return { state with fuel }
   | some action =>
-      (← action).run (match state.control with
+      (← action.run).run (match state.control with
         | .evaluating _ => fuel.map Nat.pred
         | _ => fuel)
 partial_fixpoint

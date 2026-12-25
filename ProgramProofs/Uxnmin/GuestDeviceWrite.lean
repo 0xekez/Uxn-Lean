@@ -24,15 +24,14 @@ theorem guest_device_write (guest : Uxn.State) (host : Uxn.Host.State)
     (supported : (guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).data
       ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).ptr - 1) +
         (if (guest.mem.ram guest.pc).getLsbD 5 then 1 else 0) ∉ Port.File.ports) :
-    Uxn.Host.step guest host = (do
-      deviceOutput ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).data
+    Uxn.Host.step guest host = deviceOutput ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).data
         ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).ptr - 1) +
           (if (guest.mem.ram guest.pc).getLsbD 5 then 1 else 0))
         ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).data
           ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).ptr - 2))
-      pure (.next (deviceWriteNext guest ((guest.mem.ram guest.pc).getLsbD 6)
+      (.next (deviceWriteNext guest ((guest.mem.ram guest.pc).getLsbD 6)
         ((guest.mem.ram guest.pc).getLsbD 5) ((guest.mem.ram guest.pc).getLsbD 7)),
-        deviceWriteHost guest host ((guest.mem.ram guest.pc).getLsbD 6) ((guest.mem.ram guest.pc).getLsbD 5))) := by
+        deviceWriteHost guest host ((guest.mem.ram guest.pc).getLsbD 6) ((guest.mem.ram guest.pc).getLsbD 5)) := by
   have byteHigh (a b : Byte) : ((a ++ b) >>> 8).setWidth 8 = a := by
     rw [BitVec.setWidth_ushiftRight_eq_extractLsb, BitVec.extractLsb'_append_eq_left]
   have byteLow (a b : Byte) : (a ++ b).setWidth 8 = b := BitVec.setWidth_append_eq_right
@@ -40,7 +39,7 @@ theorem guest_device_write (guest : Uxn.State) (host : Uxn.Host.State)
   all_goals
     simp only [byte] at supported ⊢
     simp [guestStack, BitVec.sub_eq_add_neg] at supported
-    simp [Uxn.Host.step, uxn_state, uxn_step, byte, respond, Request.Result,
+    simp [Uxn.Host.step, uxn_state, uxn_step, byte, Uxn.Host.State.respond, Request.Result,
       deviceWriteNext, deviceWriteHost, popStack, guestStack]
     rw [deo_nonfile _ _ _ _ supported]
     simp [uxn_state, Patch.apply, byteHigh, byteLow]

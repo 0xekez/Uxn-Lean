@@ -4,13 +4,13 @@ namespace ProgramProofs.Uxnmin.Model
 open Uxn Uxn.Host
 
 theorem configuration_pure {state final : Uxn.Host.State} (world : Void IO.RealWorld)
-    (step : state.next = some (pure final)) :
+    (step : state.next = some (.step final)) :
     Configuration.next (.running state world) = some (.running final world) := by
   rw [Configuration.next, step]
   rfl
 
 theorem PureReaches.last {state final : Uxn.Host.State} (steps : PureReaches state final) :
-    state = final ∨ ∃ penultimate, PureReaches state penultimate ∧ penultimate.next = some (pure final) := by
+    state = final ∨ ∃ penultimate, PureReaches state penultimate ∧ penultimate.next = some (.step final) := by
   induction steps with
   | refl => exact .inl rfl
   | @head state middle final step rest ih =>
@@ -34,14 +34,14 @@ theorem pure_last_block {boundary : Configuration → Configuration → Prop}
 
 theorem next_delivery_zero {state : Uxn.Host.State} (value kind : Byte) (after : Console)
     (control : state.control = .delivering value kind after) (zero : state.consoleVector = 0) :
-    state.next = some (pure { (state.write Port.Console.read value).write Port.Console.type kind with
+    state.next = some (.step { (state.write Port.Console.read value).write Port.Console.type kind with
       control := .console after }) := by
   simp only [Uxn.Host.State.next, control, Uxn.Host.State.write, zero]
   rfl
 
 theorem next_delivery_vector {state : Uxn.Host.State} (value kind : Byte) (after : Console)
     (control : state.control = .delivering value kind after) (nonzero : state.consoleVector ≠ 0) :
-    state.next = some (pure { (state.write Port.Console.read value).write Port.Console.type kind with
+    state.next = some (.step { (state.write Port.Console.read value).write Port.Console.type kind with
       vm.pc := state.consoleVector, control := .evaluating (.console after) }) := by
   simp only [Uxn.Host.State.next, control, Uxn.Host.State.write]
   simp only [BitVec.ofNat_eq_ofNat] at nonzero
@@ -49,7 +49,7 @@ theorem next_delivery_vector {state : Uxn.Host.State} (value kind : Byte) (after
 
 theorem next_brk {state : Uxn.Host.State} (after : ReturnTo)
     (control : state.control = .evaluating after) (brk : state.vm.mem.ram state.vm.pc = 0) :
-    state.next = some (pure {state with
+    state.next = some (.step {state with
       vm.pc := state.vm.pc + 1,
       control := .console (match after with
         | .arguments args => if state.consoleVector == 0 then .done else .arguments args

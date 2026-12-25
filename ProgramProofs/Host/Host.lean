@@ -15,19 +15,21 @@ def finish (after : ReturnTo) (host : Uxn.Host.State) : IO Uxn.Host.State :=
 def evaluate (after : ReturnTo) (vm : Uxn.State) (host : Uxn.Host.State) : IO Uxn.Host.State :=
   { host with vm, control := .evaluating after }.run
 
-@[uxn_state] theorem deo_stdout (mem : Memory) (byte : Byte) (host : Uxn.Host.State) :
-    deo mem 0x18#8 byte host = (do writeStdout byte; pure ({}, host.write 0x18 byte)) := by
-  change ((do
-    modify (·.write 0x18 byte)
-    (← IO.getStdout).write ⟨#[UInt8.ofBitVec byte]⟩
-    return {}) : StateT Uxn.Host.State IO Patch) host = _
-  simp [uxn_state, writeStdout]
+@[uxn_state] theorem deo_stdout (mem : Memory) (byte : Byte) (host : Uxn.Host.State)
+    (k : Patch → Uxn.Host.State → α) :
+    host.deo mem 0x18#8 byte k =
+      .output (.stdout (UInt8.ofBitVec byte)) (k {} (host.write 0x18 byte)) := rfl
+
+@[uxn_state] theorem run_step (x : α) : (Action.step x).run = pure x := rfl
+
+@[uxn_state] theorem run_stdout (byte : UInt8) (x : α) :
+    (Action.output (.stdout byte) x).run = (do writeStdout byte.toBitVec; pure x) := rfl
 
 /-- Unfold unbounded execution by one actual host transition. -/
 theorem run_next (host : Uxn.Host.State) :
     host.run = match host.next with
       | none => pure {host with fuel := none}
-      | some action => action >>= fun state => state.run := by
+      | some action => action.run >>= fun state => state.run := by
   rw [Uxn.Host.State.run.eq_def]
   cases host.control <;> rfl
 

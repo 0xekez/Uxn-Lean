@@ -54,7 +54,7 @@ theorem refinement_conditions (s : List Byte) (size : 0x112 + s.length < ramSize
     have code (address : Word) (lo : 0x100 ≤ address.toNat) (hi : address.toNat < 0x112) :
         state.vm.mem.ram address = (rom []).data[address.toNat - 0x100]!.toBitVec :=
       image.read address lo hi
-    have pure_step (updated : Uxn.Host.State) (hstep : state.next = some (pure updated))
+    have pure_step (updated : Uxn.Host.State) (hstep : state.next = some (.step updated))
         (hvalid : Invariant limit updated) : Valid limit next := by
       have equality : Configuration.running updated world = next := by
         rw [Configuration.next, hstep] at step
@@ -92,11 +92,10 @@ theorem refinement_conditions (s : List Byte) (size : 0x112 + s.length < ramSize
     case h_9 =>
       -- DEO writes stdout; either its updated state or its IO error is valid.
       obtain ⟨updated, action, invariant⟩ : ∃ updated,
-          state.next = some (do writeStdout (state.vm.mem.wstk.data 2#8); pure updated) ∧
+          state.next = some (.output (.stdout (UInt8.ofBitVec (state.vm.mem.wstk.data 2#8))) updated) ∧
           Invariant limit updated := by
         simp [BitVec.ofNat_eq_ofNat, State.next, control, Uxn.Host.step, uxn_state, uxn_step, pc, code, rom,
-          shape.1, shape.2.2, respond, deo_stdout, bind_assoc, Patch.apply]
-        refine ⟨_, rfl, ?_⟩
+          shape.1, shape.2.2, Uxn.Host.State.respond, deo_stdout, Patch.apply]
         simpa [BitVec.ofNat_eq_ofNat, Invariant, Shape, pointer, image, terminator, vector, control, State.write]
           using shape.2.1
       rw [Configuration.next, action] at step
@@ -173,7 +172,7 @@ theorem refinement_conditions (s : List Byte) (size : 0x112 + s.length < ramSize
     case h_9 =>
       simp [BitVec.ofNat_eq_ofNat, replaceOutside, Configuration.next, State.next, control, Uxn.Host.step,
         uxn_state, uxn_step, pc, code, rom, shape.1, shape.2.2, ramSize,
-        respond, deo_stdout, Patch.apply, bind_assoc]
+        Uxn.Host.State.respond, deo_stdout, Patch.apply, bind_assoc]
       have apply_output (f : Unit → Uxn.Host.State) :
           (f <$> writeStdout (state.vm.mem.wstk.data 2#8)) later =
             match writeStdout (state.vm.mem.wstk.data 2#8) later with

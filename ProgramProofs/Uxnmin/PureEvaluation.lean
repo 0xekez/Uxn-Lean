@@ -30,7 +30,7 @@ theorem pure_evaluation {start : Configuration} (confined : Confined start)
     (brk : guest.vm.mem.ram guest.vm.pc ≠ 0)
     (deviceWrite : guest.vm.mem.ram guest.vm.pc &&& 0x1f ≠ 0x17) :
     ∃ guestVM first final,
-      Uxn.Host.step guest.vm guest = pure (.next guestVM, guest) ∧
+      Uxn.Host.step guest.vm guest = .step (.next guestVM, guest) ∧
       Uxn.step outer.vm = .done (.next first) ∧ Reaches first final ∧
       Evaluation invocation {guest with vm := guestVM} {outer with vm := final} := by
   have pcBound := confined.pc_lt guest world invocation.directReturn reachable image.guestControl
@@ -43,7 +43,7 @@ theorem pure_evaluation {start : Configuration} (confined : Confined start)
       simp only [StackScratch, PopScratch, List.mem_cons, List.not_mem_nil, or_false, not_or]
       bv_omega
   have finish {guestVM first final : Uxn.State}
-      (direct : Uxn.Host.step guest.vm guest = pure (.next guestVM, guest))
+      (direct : Uxn.Host.step guest.vm guest = .step (.next guestVM, guest))
       (native : Uxn.step outer.vm = .done (.next first)) (suffix : Reaches first final)
       (core : EvaluationBoundary guestVM final)
       (memory : ∀ address, DeviceAddress address → final.mem.ram address = outer.vm.mem.ram address)
@@ -51,7 +51,7 @@ theorem pure_evaluation {start : Configuration} (confined : Confined start)
       (frame : ∀ index : Byte, index.toNat < outer.vm.mem.rstk.ptr.toNat →
         final.mem.rstk.data index = outer.vm.mem.rstk.data index) :
     ∃ guestVM first final,
-      Uxn.Host.step guest.vm guest = pure (.next guestVM, guest) ∧
+      Uxn.Host.step guest.vm guest = .step (.next guestVM, guest) ∧
       Uxn.step outer.vm = .done (.next first) ∧ Reaches first final ∧
       Evaluation invocation {guest with vm := guestVM} {outer with vm := final} :=
     ⟨guestVM, first, final, direct, native, suffix, image.of_pure core memory pointer frame⟩
@@ -60,7 +60,7 @@ theorem pure_evaluation {start : Configuration} (confined : Confined start)
       ∀ address, DeviceAddress address → final.mem.ram address = outer.vm.mem.ram address :=
     fun address preserved => memory address (deviceAddress address preserved).2
   have from_steps {guestVM final : Uxn.State}
-      (direct : Uxn.Host.step guest.vm guest = pure (.next guestVM, guest))
+      (direct : Uxn.Host.step guest.vm guest = .step (.next guestVM, guest))
       (steps : Reaches outer.vm final) (different : outer.vm ≠ final)
       (core : EvaluationBoundary guestVM final)
       (memory : ∀ address, DeviceAddress address → final.mem.ram address = outer.vm.mem.ram address)
@@ -68,14 +68,14 @@ theorem pure_evaluation {start : Configuration} (confined : Confined start)
       (frame : ∀ index : Byte, index.toNat < outer.vm.mem.rstk.ptr.toNat →
         final.mem.rstk.data index = outer.vm.mem.rstk.data index) :
     ∃ guestVM first final,
-      Uxn.Host.step guest.vm guest = pure (.next guestVM, guest) ∧
+      Uxn.Host.step guest.vm guest = .step (.next guestVM, guest) ∧
       Uxn.step outer.vm = .done (.next first) ∧ Reaches first final ∧
       Evaluation invocation {guest with vm := guestVM} {outer with vm := final} := by
     cases steps with
     | refl => exact (different rfl).elim
     | next native suffix => exact finish direct native suffix core memory pointer frame
   have guest_step {vm : Uxn.State} (step : Uxn.step guest.vm = .done (.next vm)) :
-      Uxn.Host.step guest.vm guest = pure (.next vm, guest) := by
+      Uxn.Host.step guest.vm guest = .step (.next vm, guest) := by
     simp only [Uxn.Host.step, step, uxn_state]
   by_cases pop : guest.vm.mem.ram guest.vm.pc &&& 0x1f = 2
   · obtain ⟨guestVM, final, direct, steps, core, different, memory, pointer, frame⟩ :=

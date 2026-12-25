@@ -22,7 +22,7 @@ theorem device_read_word_simulation {guest outer : Uxn.State} (host : Uxn.Host.S
       ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).ptr - 1) + 1 ≠ Uxn.Host.Port.Console.read)
     (lowType : (guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).data
       ((guestStack guest ((guest.mem.ram guest.pc).getLsbD 6)).ptr - 1) + 1 ≠ Uxn.Host.Port.Console.type) :
-    ∃ guest' final, Uxn.Host.step guest host = pure (.next guest', host) ∧ Reaches outer final ∧
+    ∃ guest' final, Uxn.Host.step guest host = .step (.next guest', host) ∧ Reaches outer final ∧
       EvaluationBoundary guest' final ∧ outer ≠ final ∧
       (∀ address, ¬ StackScratch address → final.mem.ram address = outer.mem.ram address) ∧
       final.mem.rstk.ptr = outer.mem.rstk.ptr ∧

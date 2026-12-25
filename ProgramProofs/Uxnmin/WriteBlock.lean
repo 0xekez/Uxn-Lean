@@ -7,16 +7,26 @@ namespace ProgramProofs.Uxnmin.Model
 open Uxn Uxn.Host ProgramProofs.Host
 
 theorem configuration_next_action {state updated : Uxn.Host.State} {vm : Uxn.State}
-    (after : ReturnTo) (world : Void IO.RealWorld) (output : IO Unit)
+    (after : ReturnTo) (world : Void IO.RealWorld) (port value : Byte)
     (control : state.control = .evaluating after)
-    (step : Uxn.Host.step state.vm state = (do output; pure (.next vm, updated))) :
-    Configuration.next (.running state world) = some (match output world with
+    (step : Uxn.Host.step state.vm state = deviceOutput port value (.next vm, updated)) :
+    Configuration.next (.running state world) = some (match (deviceOutput port value ()).run world with
       | .ok _ later => .running {updated with vm} later
       | .error error later => .failed error later) := by
-  simp only [Configuration.next, Uxn.Host.State.next, control, step, bind_assoc, pure_bind, Option.map_some]
-  change some (Configuration.ofResult (EST.bind output (fun _ => EST.pure {updated with vm}) world)) = _
-  rw [EST.bind.eq_def]
-  cases output world <;> rfl
+  simp only [Configuration.next, Uxn.Host.State.next, control, step, Option.map_some]
+  have emit (write : Write) :
+      Configuration.ofResult ((Action.output write {updated with vm}).run world) =
+        match (Action.output write ()).run world with
+        | .ok _ later => .running {updated with vm} later
+        | .error error later => .failed error later := by
+    simp only [Action.run, io_bind_apply]
+    cases write.run world <;> rfl
+  unfold deviceOutput
+  split
+  · exact congrArg some (emit _)
+  split
+  · exact congrArg some (emit _)
+  · rfl
 
 theorem nativeHost_vm (host : Uxn.Host.State) (port value : Byte) (vm : Uxn.State) :
     nativeHost {host with vm} port value = {nativeHost host port value with vm} := by
@@ -47,9 +57,8 @@ theorem write_block {filename : String} {initialWorld : Void IO.RealWorld}
   let stack := guestStack guest.vm ret
   let port := stack.data (stack.ptr - 1) + (if short then 1 else 0)
   let low := stack.data (stack.ptr - 2)
-  let output := deviceOutput port low
-  have directStep := configuration_next_action invocation.directReturn world output image.guestControl direct
-  have nativeStep := configuration_next_action invocation.outerReturn world output
+  have directStep := configuration_next_action invocation.directReturn world port low image.guestControl direct
+  have nativeStep := configuration_next_action invocation.outerReturn world port low
     (state := {outer with vm := stage}) (updated := {nativeHost outer port low with vm := stage})
     image.outerControl (by simpa only [nativeHost_vm] using action {outer with vm := stage})
   refine ⟨.running {outer with vm := stage} world, ?_, ?_, ?_⟩
@@ -58,7 +67,7 @@ theorem write_block {filename : String} {initialWorld : Void IO.RealWorld}
   · rw [label_evaluating guest _ image.guestControl,
         label_evaluating {outer with vm := stage} _ image.outerControl]
   · rw [directStep, nativeStep]
-    cases effect : output world with
+    cases effect : (deviceOutput port low ()).run world with
     | ok result later =>
       apply Option.Rel.some
       refine ⟨.running {nativeHost outer port low with vm := final} later, ?_,

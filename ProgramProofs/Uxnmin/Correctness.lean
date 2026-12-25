@@ -22,7 +22,7 @@ def Configuration.ofResult : EST.Out IO.Error IO.RealWorld Uxn.Host.State → Co
 
 def Configuration.next : Configuration → Option Configuration
   | .starting boot world => some (.ofResult (boot world))
-  | .running state world => state.next.map (fun action => .ofResult (action world))
+  | .running state world => state.next.map (fun action => .ofResult (action.run world))
   | .failed _ _ => none
 
 /-- Our refinement's labels are the IO world and Host exit code. -/

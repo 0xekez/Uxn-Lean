@@ -27,12 +27,11 @@ theorem device_write_simulation {guest outer : Uxn.State} (guestHost : Uxn.Host.
     port ≠ Port.Console.read → port ≠ Port.Console.type →
     outputPort ≠ Port.Console.read → outputPort ≠ Port.Console.type → outputPort ∉ Port.File.ports →
     ∃ stage resume final,
-      Uxn.Host.step guest guestHost = (do
-        deviceOutput outputPort low
-        pure (.next (deviceWriteNext guest ret short kept), deviceWriteHost guest guestHost ret short)) ∧
+      Uxn.Host.step guest guestHost = deviceOutput outputPort low
+        (.next (deviceWriteNext guest ret short kept), deviceWriteHost guest guestHost ret short) ∧
       Reaches outer stage ∧
       (∀ outerHost, Uxn.Host.step stage outerHost =
-        (do deviceOutput outputPort low; pure (.next resume, nativeHost outerHost outputPort low))) ∧
+        deviceOutput outputPort low (.next resume, nativeHost outerHost outputPort low)) ∧
       Reaches resume final ∧ EvaluationBoundary (deviceWriteNext guest ret short kept) final ∧
       DeviceImage (deviceWriteHost guest guestHost ret short) final ∧
       final.mem.rstk.ptr = outer.mem.rstk.ptr ∧

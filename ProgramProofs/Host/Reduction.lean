@@ -48,6 +48,7 @@ attribute [uxn_step]
   BitVec.sub_eq_add_neg BitVec.add_assoc
 
 attribute [uxn_state]
+  Host.Action.map Host.State.resume
   Host.Port.System.state
   Host.Port.Console.vector Host.Port.Console.vectorLow
   Host.Port.Console.read Host.Port.Console.type

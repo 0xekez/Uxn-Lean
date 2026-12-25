@@ -331,7 +331,7 @@ theorem correct :
       simp only [finish, hv, Console.arguments]
       rw [run_next]
       simp [Uxn.Host.State.read] at hz
-      simp [Uxn.Host.State.next, Uxn.Host.State.read, Port.System.state, hz, input, afterRead, hv, uxn_state, bind_assoc]
+      simp [Uxn.Host.State.next, Uxn.Host.State.read, Port.System.state, hz, Action.run, input, afterRead, hv, uxn_state, bind_assoc]
       apply congrArg (fun f => IO.getStdin.toEIO >>= f)
       funext stream
       apply congrArg (fun f => stream.read 1 >>= f)
@@ -353,7 +353,7 @@ theorem correct :
         rw [run_next]
         have hsh := hs.2.2.2.2.2
         simp [Uxn.Host.State.read] at hsh
-        simpa [Uxn.Host.State.next, Uxn.Host.State.read, Port.System.state, hsh] using hend
+        simpa [Uxn.Host.State.next, Uxn.Host.State.read, Port.System.state, Action.run, hsh] using hend
       · change (final.read 0x0f &&& 0x7f).toNat.toUInt32 = 0
         rw [hh]
         rfl

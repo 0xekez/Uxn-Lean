@@ -31,7 +31,7 @@ theorem evaluating_reaches {first final : Uxn.State}
 theorem configuration_next_step {state updated : Uxn.Host.State} {vm : Uxn.State}
     (after : ReturnTo) (world : Void IO.RealWorld)
     (control : state.control = .evaluating after)
-    (step : Uxn.Host.step state.vm state = pure (.next vm, updated)) :
+    (step : Uxn.Host.step state.vm state = .step (.next vm, updated)) :
     Configuration.next (.running state world) = some (.running {updated with vm} world) := by
   rw [Configuration.next, next_of_step control step]
   rfl

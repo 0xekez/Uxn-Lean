@@ -11,7 +11,7 @@ open Uxn Uxn.Host ProgramProofs.Host
 
 theorem next_halted_input {state : Uxn.Host.State}
     (control : state.control = .console .input) (halted : state.read Port.System.state ≠ 0) :
-    state.next = some (pure {state with control := .delivering 10 4 .done}) := by
+    state.next = some (.step {state with control := .delivering 10 4 .done}) := by
   simp only [BitVec.ofNat_eq_ofNat] at halted
   simp [Uxn.Host.State.next, control, halted]
 

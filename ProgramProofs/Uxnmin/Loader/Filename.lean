@@ -12,7 +12,7 @@ open Uxn Uxn.Host ProgramProofs.Host
 theorem next_argument_byte {host : Uxn.Host.State} (byte : UInt8) (bytes : List UInt8)
     (control : host.control = .console (.argument (byte :: bytes) []))
     (running : host.read Port.System.state = 0) (nonzero : byte ≠ 0) :
-    host.next = some (pure {host with control := .delivering byte.toBitVec 2 (.argument bytes [])}) := by
+    host.next = some (.step {host with control := .delivering byte.toBitVec 2 (.argument bytes [])}) := by
   simp only [Uxn.Host.State.next, control]
   simp [running, nonzero]
 

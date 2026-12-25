@@ -16,7 +16,7 @@ def deviceReadNext (guest : Uxn.State) (host : Uxn.Host.State) (ret short keep :
 /-- Direct DEI semantics reads one or two ports in every selected-stack and keep mode. -/
 theorem guest_device_read (guest : Uxn.State) (host : Uxn.Host.State)
     (opcode : guest.mem.ram guest.pc &&& 0x1f = 0x16) :
-    Uxn.Host.step guest host = pure (.next (deviceReadNext guest host
+    Uxn.Host.step guest host = .step (.next (deviceReadNext guest host
       ((guest.mem.ram guest.pc).getLsbD 6) ((guest.mem.ram guest.pc).getLsbD 5)
       ((guest.mem.ram guest.pc).getLsbD 7)), host) := by
   have possibilities (byte : Byte) (low : byte &&& 0x1f = 0x16) :
@@ -31,7 +31,7 @@ theorem guest_device_read (guest : Uxn.State) (host : Uxn.Host.State)
     omega
   rcases possibilities _ opcode with byte | byte | byte | byte | byte | byte | byte | byte
   all_goals
-    simp [Uxn.Host.step, uxn_state, uxn_step, byte, respond, Request.Result, Patch.apply,
+    simp [Uxn.Host.step, uxn_state, uxn_step, byte, Uxn.Host.State.respond, Request.Result, Patch.apply,
       deviceReadNext, popStack, pushStack, guestStack, Host.State.readWord]
 
 end ProgramProofs.Uxnmin

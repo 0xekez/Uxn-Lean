@@ -12,19 +12,18 @@ def consoleEvent (state : Byte) : IO (Byte × Byte × Bool) := do
   return (10, 4, true)
 
 theorem next_input (state : Uxn.Host.State) (control : state.control = .console .input) :
-    state.next = some (do
+    state.next.map Action.run = some (do
       let (value, kind, last) ← consoleEvent (state.read Port.System.state)
       pure {state with control := .delivering value kind (remaining last)}) := by
-  simp only [Uxn.Host.State.next, control, consoleEvent]
-  split
-  · congr 1
-    simp only [bind_assoc]
-    congr 1
+  by_cases running : state.read Port.System.state = 0#8
+  · simp [Uxn.Host.State.next, control, consoleEvent, running, Action.run, bind_assoc, -bind_pure_comp]
+    apply congrArg (fun f => IO.getStdin.toEIO >>= f)
     funext stream
-    congr 1
+    apply congrArg (fun f => stream.read 1 >>= f)
     funext bytes
     cases bytes[0]? <;> rfl
-  · rfl
+  · simp [Uxn.Host.State.next, control, consoleEvent, running, Action.run]
+    rfl
 
 theorem input_block {filename : String} {initialWorld : Void IO.RealWorld}
     {guest outer : Uxn.Host.State} (world : Void IO.RealWorld)
@@ -38,15 +37,18 @@ theorem input_block {filename : String} {initialWorld : Void IO.RealWorld}
         | .ok (value, kind, last) later =>
             .running {host with control := .delivering value kind (remaining last)} later
         | .error error later => .failed error later) := by
-    rw [Configuration.next, next_input host control]
+    rw [Configuration.next]
+    change host.next.map ((fun action : IO Uxn.Host.State => Configuration.ofResult (action world)) ∘ Action.run) = _
+    rw [← Option.map_map]
+    rw [next_input host control]
     change some (Configuration.ofResult (EST.bind _ _ world)) = _
     rw [EST.bind.eq_def]
     cases consoleEvent (host.read Port.System.state) world with
     | ok event later => rcases event with ⟨value, kind, last⟩; rfl
     | error => rfl
   refine ⟨.running outer world, .refl, ?_, ?_⟩
-  · simp only [label, next_input guest guestControl, next_input outer outerControl,
-      Option.isNone_some, Bool.false_eq_true, if_false]
+  · simp only [label, Uxn.Host.State.next, guestControl, outerControl, image.system]
+    split <;> rfl
   · rw [next guest guestControl, next outer outerControl, image.system]
     cases effect : consoleEvent (guest.read Port.System.state) world with
     | ok event later =>

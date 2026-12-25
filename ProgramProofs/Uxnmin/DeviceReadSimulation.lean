@@ -18,7 +18,7 @@ theorem device_read_byte_simulation {guest outer : Uxn.State} (host : Uxn.Host.S
     (confined : guest.pc.toNat < ramSize)
     (opcode : guest.mem.ram guest.pc &&& 0x1f = 0x16)
     (byteMode : (guest.mem.ram guest.pc).getLsbD 5 = false) :
-    ∃ guest' final, Uxn.Host.step guest host = pure (.next guest', host) ∧ Reaches outer final ∧
+    ∃ guest' final, Uxn.Host.step guest host = .step (.next guest', host) ∧ Reaches outer final ∧
       EvaluationBoundary guest' final ∧ outer ≠ final ∧
       (∀ address, ¬ StackScratch address → final.mem.ram address = outer.mem.ram address) ∧
       final.mem.rstk.ptr = outer.mem.rstk.ptr ∧

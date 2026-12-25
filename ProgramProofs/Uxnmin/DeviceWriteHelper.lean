@@ -28,7 +28,7 @@ theorem device_write_helper (ram : Word → Byte) (code : CodeImage ram)
       Reaches (machine ram 0x1af (Stack.push (Stack.push working value) port)
         (Stack.pushWord returning returnAddress)) stage ∧
       (∀ host, Uxn.Host.step stage host =
-        (do deviceOutput port value; pure (.next resume, nativeHost host port value))) ∧
+        deviceOutput port value (.next resume, nativeHost host port value)) ∧
       Reaches resume final ∧
       final.pc = returnAddress ∧ final.mem.ram = deviceRam ram port value ∧
       final.mem.wstk.ptr = working.ptr ∧ final.mem.rstk.ptr = returning.ptr ∧
@@ -75,7 +75,7 @@ theorem device_write_helper (ram : Word → Byte) (code : CodeImage ram)
       all_goals rw [routePC]; exact routedCode _ (by decide) (by decide) (by simp [MutableCode])
     let resume : Uxn.State := {routed with pc := routed.pc + 1, mem.wstk.ptr := working.ptr}
     let final : Uxn.State := {resume with pc := returnAddress, mem.rstk.ptr := returning.ptr}
-    have action (host : Uxn.Host.State) : Uxn.Host.step routed host = (do deviceOutput port value; pure (.next resume, deviceHost host port value)) := by
+    have action (host : Uxn.Host.State) : Uxn.Host.step routed host = deviceOutput port value (.next resume, deviceHost host port value) := by
       have native := device_output_step routed.mem.ram routed.pc opcode port value
         {routed.mem.wstk with ptr := working.ptr} routed.mem.rstk host (by
           rcases external with rfl | rfl | rfl | rfl <;> change ¬(0xa0#8 ≤ _ ∧ _ < 0xc0#8) <;> decide)
@@ -94,7 +94,7 @@ theorem device_write_helper (ram : Word → Byte) (code : CodeImage ram)
       change routed.mem.rstk.data index = returning.data index
       rw [routedReturning]
       simp (disch := bv_omega) only [Stack.pushWord, Stack.push, Function.update_of_ne]
-  · have pureOutput : deviceOutput port value = pure () := by
+  · have pureOutput (next : Outcome × Uxn.Host.State) : deviceOutput port value next = .step next := by
       have stdout : port ≠ 0x18 := fun same => external (.inr (.inr (.inl same)))
       have stderr : port ≠ 0x19 := fun same => external (.inr (.inr (.inr same)))
       simp only [BitVec.ofNat_eq_ofNat] at stdout stderr
@@ -146,6 +146,5 @@ theorem device_write_helper (ram : Word → Byte) (code : CodeImage ram)
       refine ⟨routed, resume, final, before, ?_, rest, finalPC, finalRAM, finalWP, finalRP, finalWF, finalRF⟩
       intro host
       simp only [Uxn.Host.step, step, pureOutput, nativeHost, if_neg external]
-      rfl
 
 end ProgramProofs.Uxnmin

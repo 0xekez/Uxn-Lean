@@ -12,11 +12,11 @@ theorem device_output_step (ram : Word → Byte) (pc : Word) (code : ram pc = 0x
     (port value : Byte) (working returning : Uxn.Stack) (host : Uxn.Host.State)
     (supported : port ∉ Port.File.ports) :
     Uxn.Host.step (machine ram pc (Stack.push (Stack.push working value) port) returning) host =
-      (do deviceOutput port value
-          pure (.next (machine ram (pc + 1)
+      deviceOutput port value
+          (.next (machine ram (pc + 1)
             {Stack.push (Stack.push working value) port with ptr := working.ptr} returning),
-            deviceHost host port value)) := by
-  simp [Uxn.Host.step, uxn_state, uxn_step, code, respond, Request.Result]
+            deviceHost host port value) := by
+  simp [Uxn.Host.step, uxn_state, uxn_step, code, Uxn.Host.State.respond, Request.Result]
   rw [deo_nonfile _ _ _ _ supported]
   simp [uxn_state, Patch.apply]
 

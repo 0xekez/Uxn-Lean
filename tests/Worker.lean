@@ -15,6 +15,9 @@ private def put (address : Nat) (data : ByteArray) : StateT Uxn.Host.State IO Un
   modify fun s => { s with vm := ({ ramWrites := data.data.toList.zipIdx.map fun (b, i) =>
     (BitVec.ofNat 16 (address + i), b.toBitVec) } : Patch).apply s.vm }
 
+private def respond (mem : Memory) (r : Request) : StateT Uxn.Host.State IO (Reply r) :=
+  fun s => (s.respond mem r Prod.mk).run
+
 private def request (r : Request) : StateT Uxn.Host.State IO r.Result := do
   let reply ← respond (← get).vm.mem r
   modify fun s => { s with vm := reply.patch.apply s.vm }
@@ -40,6 +43,14 @@ private def expect (actual expected : ByteArray) (message : String) : IO Unit :=
 
 private def fileTests : StateT Uxn.Host.State IO Unit := do
   expect (← read 3) .empty "read before selecting a name"
+  -- A caller can supply a handle without having selected a name.
+  let handle ← File.Handle.ofBytes "x".toUTF8
+  modify fun s => { s with file.handle := some handle }
+  expect (← read 1) .empty "a handle alone does not select a file"
+  expect (← handle.read 1) "x".toUTF8 "unnamed read advanced the cursor"
+  put 0 ("b".toUTF8.push 0)
+  word Port.File.name 0
+  expect (← read 1) "X".toUTF8 "address zero is a valid filename pointer"
   select "a"
   expect (← read 0) .empty "zero-length read"
   expect (← read 2) "ab".toUTF8 "first chunk"
@@ -223,8 +234,7 @@ private def hostTests : IO Unit := do
   -- Four instructions: push a value and address, store, then BRK.
   let rom : ByteArray := ⟨#[0x80, 42, 0x80, 0x90, 0x11, 0]⟩
   let initial := initialState rom
-  let some action := initial.next | throw (IO.userError "reset has no next step")
-  let once ← action
+  let some (.step once) := initial.next | throw (IO.userError "expected a silent literal")
   check (once.vm.pc == 0x102 && once.vm.mem.wstk.ptr == 1 &&
     once.vm.mem.wstk.data 0 == 42 && once.vm.mem.ram 0x90 == 0) "next executes one instruction"
   let paused ← initial.run (some 2)
@@ -238,6 +248,25 @@ private def hostTests : IO Unit := do
   check ((← (initialState rom).run (some 0)).next.isSome) "zero budget is not completion"
   expect (snapshot 4 (← finished.run (some 0))) (snapshot 4 finished)
     "completed states stay completed"
+
+  -- Inspect the actions without touching any process streams or files.
+  let some (.input input) := { initial with control := .console .input }.next
+    | throw (IO.userError "expected a stdin request")
+  let .delivering 0 1 .input := (input (some 0)).control
+    | throw (IO.userError "NUL was not delivered as input")
+  let .delivering 10 4 .done := (input none).control
+    | throw (IO.userError "EOF did not schedule the final callback")
+  let some (.output (.stderr 66) written) :=
+      (← (initialState ⟨#[0xa0, 65, 66, 0x80, 0x18, 0x37]⟩).run (some 2)).next
+    | throw (IO.userError "DEO2 should emit only its low byte")
+  check (written.read Port.Console.write == 65 && written.read Port.Console.error == 66)
+    "DEO2 stores both bytes"
+  let .readFile _ _ _ reply := (initial.writeWord Port.File.success 1).respond
+      initial.vm.mem (.write16 Port.File.read 0 0) Prod.mk
+    | throw (IO.userError "expected a file read request")
+  let (failed, state) := reply none
+  check (state.readWord Port.File.success == 0 && failed.patch.ramWrites.isEmpty)
+    "declined file read clears success and leaves RAM alone"
 
   -- The callback counts events and sets System/state on type 4. Two arguments
   -- generate A, B, newline, C, newline, then the final callback despite halt.

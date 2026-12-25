@@ -1,6 +1,7 @@
 import ProgramProofs.Fibonacci
 import ProgramProofs.HelloWorld
 import ProgramProofs.HelloWorld.Refinement
+import ProgramProofs.Host.Equivalence
 import ProgramProofs.Sierpinski
 import ProgramProofs.Uxnmin.Correctness
 import ProgramProofs.Uxnmin.RankedSimulation
@@ -14,6 +15,8 @@ run_cmd do
       ``ProgramProofs.HelloWorld.refinement_conditions_file,
       ``ProgramProofs.HelloWorld.refines,
       ``ProgramProofs.HelloWorld.hello_world_refinement_conditions,
+      ``ProgramProofs.Host.Equivalence.next_eq,
+      ``ProgramProofs.Host.Equivalence.run_eq,
       ``ProgramProofs.Sierpinski.correct,
       ``ProgramProofs.RankedSimulation.preserves,
       ``ProgramProofs.Uxnmin.correct,

@@ -21,7 +21,7 @@ def Configuration.ofResult : EST.Out IO.Error IO.RealWorld Uxn.Host.State → Co
 /-- Apply an actual initialization action or `State.next` to its IO world. -/
 def Configuration.next : Configuration → Option Configuration
   | .starting boot world => some (.ofResult (boot world))
-  | .running state world => state.next.map (fun action => .ofResult (action world))
+  | .running state world => state.next.map (fun action => .ofResult (action.run world))
   | .failed _ _ => none
 
 /-- The IO world and exit status are observable from the refinement POV. -/

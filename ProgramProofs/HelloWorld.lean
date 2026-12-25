@@ -71,7 +71,7 @@ theorem correct (s : List Byte)
             evaluate after (machine 0x103 2 (pointer (p + 1) data'))
               (host.write 0x18 (ram p))) := by
     refine ⟨Function.update (Function.update (pointer p data) 2 (ram p)) 3 0x18, ?_⟩
-    symbolic_steps 4 [machine, pointer, code, rom, respond, deo_stdout, bind_assoc]
+    symbolic_steps 4 [machine, pointer, code, rom, Uxn.Host.State.respond, deo_stdout, bind_assoc]
     simp [evaluate, uxn_step, machine, pointer, State.write, writeStdout, bind_assoc]
 
   have next_address (p : Word) (i : Nat) :

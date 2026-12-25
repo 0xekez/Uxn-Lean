@@ -25,7 +25,8 @@ theorem delivery_block {filename : String} {initialWorld : Void IO.RealWorld}
     rw [stack_zero _ image.working, stack_zero _ image.returning, image.outerVector]
     rfl
   have live : label (.running guest world) = .ok none world := by
-    simp only [label, Uxn.Host.State.next, guestControl, Option.isNone_some, Bool.false_eq_true, if_false]
+    simp only [label, Uxn.Host.State.next, guestControl]
+    split <;> rfl
   by_cases zero : guest.consoleVector = 0
   · have direct := configuration_pure world (next_delivery_zero value kind (remaining last) guestControl zero)
     obtain ⟨penultimate, steps, shape, working, returning⟩ := callback_skip outer.vm.mem.ram image.core.code

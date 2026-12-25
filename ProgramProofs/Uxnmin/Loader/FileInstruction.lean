@@ -5,8 +5,7 @@ set_option linter.unusedSimpArgs false
 set_option maxRecDepth 8192
 set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
-open private Uxn.Host.fileName Uxn.Host.readFile from Uxn.Host
-open private ProgramProofs.Host.io_bind_apply from ProgramProofs.Host.IO
+open private Uxn.Host.fileName Uxn.Host.State.readFile Uxn.Host.File.read from Uxn.Host
 namespace ProgramProofs.Uxnmin.Model
 open Uxn Uxn.Host ProgramProofs.Host
 
@@ -31,29 +30,26 @@ theorem loader_file (host : Uxn.Host.State) (filename : String) (program : ByteA
           {host.vm with pc := 0x136, mem.wstk.ptr := 0} := by
   simp only [BitVec.ofNat_eq_ofNat] at pc instruction working high low port
   have read_eq (state : Uxn.Host.State) (port : Byte) : state.read port = state.ports[port.toNat] := rfl
-  have deo_read (memory : Memory) (value : Byte) :
-      deo memory 0xad#8 value = (do modify (·.write 0xad value); Uxn.Host.readFile memory) := rfl
+  let vm : Uxn.State := {host.vm with pc := 0x136, mem.wstk.ptr := 0}
   let prepared := (host.write 0xac 0x09).write 0xad 0x59
-  have hostStep : Uxn.Host.step host.vm = (do
-      modify (·.write 0xac 0x09)
-      let patch ← deo ({host.vm with pc := 0x136, mem.wstk.ptr := 0} : Uxn.State).mem 0xad 0x59
-      pure (.next (patch.apply {host.vm with pc := 0x136, mem.wstk.ptr := 0}))) := by
-    funext state
-    simp [Uxn.Host.step, uxn_state, uxn_step, pc, instruction, working, high, low, port, respond, Request.Result]
-  obtain ⟨final, loaded, sameVM, sameControl, sameFuel, sameVector, sameName, sameLength, sameHalt⟩ :=
-    file_read_success ({host.vm with pc := 0x136, mem.wstk.ptr := 0} : Uxn.State).mem
-      filename program prepared before after name length handle
-      (by simp [prepared, Uxn.Host.State.readWord, read_eq, Uxn.Host.State.write, Port.File.read, Vector.getElem_set]) decode read
-  refine ⟨{final with
-    vm := ({ramWrites := program.data.toList.zipIdx.map fun (byte, i) =>
-    (0x959 + BitVec.ofNat 16 i, byte.toBitVec)} : Patch).apply
-      {host.vm with pc := 0x136, mem.wstk.ptr := 0}}, ?_, sameControl.trans control, ?_, sameVector, rfl⟩
-  · simp only [Configuration.next, Uxn.Host.State.next, control, hostStep]
-    simp only [BitVec.ofNat_eq_ofNat]
-    rw [deo_read]
-    simp [uxn_state, ProgramProofs.Host.io_bind_apply, prepared] at loaded ⊢
-    simp only [← bind_pure_comp, ProgramProofs.Host.io_bind_apply, loaded]
+  have hostStep : Uxn.Host.step host.vm host =
+      prepared.readFile vm.mem (fun patch t => (.next (patch.apply vm), t)) := by
+    simp [Uxn.Host.step, uxn_state, uxn_step, pc, instruction, working, high, low, port,
+      Uxn.Host.State.respond, Request.Result, vm, prepared]
     rfl
-  · simpa [prepared, Uxn.Host.State.write, read_eq, Vector.getElem_set] using sameHalt
+  have destination : prepared.readWord Port.File.read = 0x0959 := by
+    simp [prepared, Uxn.Host.State.readWord, read_eq, Uxn.Host.State.write, Port.File.read, Vector.getElem_set]
+  obtain ⟨h, loaded⟩ := file_read_success vm.mem filename program prepared.file before after name handle decode read
+  have limit : (min prepared.file.length.toNat (0x10000 - (0x959#16).toNat)).toUSize =
+      (ramSize - 0x100).toUSize := by
+    change (min host.file.length.toNat _).toUSize = _
+    rw [length]
+    rfl
+  simp only [Configuration.next, Uxn.Host.State.next, control, hostStep, Uxn.Host.State.readFile,
+    destination, BitVec.ofNat_eq_ofNat, limit, Action.map, Option.map_some, Action.run,
+    io_bind_apply, loaded]
+  refine ⟨_, rfl, control, ?_, rfl, rfl⟩
+  simp [Uxn.Host.State.resume, prepared, Uxn.Host.State.writeWord, Uxn.Host.State.write,
+    read_eq, Port.File.success, Vector.getElem_set]
 
 end ProgramProofs.Uxnmin.Model

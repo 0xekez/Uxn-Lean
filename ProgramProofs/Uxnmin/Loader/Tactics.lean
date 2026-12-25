@@ -14,7 +14,7 @@ macro "host_steps" count:num "[" facts:term,* "]" : tactic => `(tactic|
       conv =>
         pattern Uxn.step _
         simp [uxn_state, uxn_step, $[$facts:term],*]
-      simp [respond, deo, uxn_state, host_read,
+      simp [Uxn.Host.State.respond, Uxn.Host.State.deo, uxn_state, host_read,
         Uxn.Host.State.write, Uxn.Host.State.readWord, Uxn.Host.State.writeWord,
         Vector.getElem_set, Patch.apply,
         Port.Console.vector, Port.Console.vectorLow, Port.Console.read, Port.Console.type,
