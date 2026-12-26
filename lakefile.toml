@@ -15,6 +15,9 @@ path = "vendor/LeanLTL"
 name = "Uxn"
 
 [[lean_lib]]
+name = "ZKVM"
+
+[[lean_lib]]
 name = "ProgramProofs"
 
 [[lean_exe]]
@@ -24,3 +27,7 @@ root = "Main"
 [[lean_exe]]
 name = "test-worker"
 root = "tests.Worker"
+
+[[lean_exe]]
+name = "zk-scale"
+root = "ZKVM.Main"
