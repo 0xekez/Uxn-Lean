@@ -1,4 +1,5 @@
 import ZKVM.Proof.Hiding.High
+import ZKVM.Proof.Proximity.Pick
 
 /-!
 On a fresh frame, a read consumes a contiguous block of tape and

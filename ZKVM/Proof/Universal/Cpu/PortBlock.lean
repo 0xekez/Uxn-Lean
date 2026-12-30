@@ -24,14 +24,4 @@ def routed (d : Nat) (body : Port K k 1605) (product : Port K k 32) :
     · intro t
       rw [ea,ez,read_map _ (eval_zero),eval_port]
 
-def portBlock (K : Type) [Field K] (d : Nat) : Block K 1637 d 2 :=
-  routed d (Port.pick (Fin.castAdd 32)) (Port.pick (Fin.natAdd 1605))
-
-theorem portBlock_run (d : Nat) (x : K) (p : Lane K 1605) (z : Lane K 32) :
-    (portBlock K d).run x (Fin.append p z) = (read p).portResiduals z := by
-  change (read (Fin.append p z ∘ Fin.castAdd 32)).portResiduals
-    (Fin.append p z ∘ Fin.natAdd 1605) = _
-  rw [show Fin.append p z ∘ Fin.castAdd 32 = p from funext (Fin.append_left p z),
-    show Fin.append p z ∘ Fin.natAdd 1605 = z from funext (Fin.append_right p z)]
-
 end Uxn.ZK.Proof.Universal.Cpu.Body

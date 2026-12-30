@@ -20,8 +20,6 @@ def remaining (w : Cursor) := w.bytes.size*8-w.pos
 @[simp] theorem skip_skip (w : Cursor) (n m : Nat) : (w.skip n).skip m = w.skip (n+m) := by
   simp only [skip,Nat.add_assoc]
 
-@[simp] theorem skip_zero (w : Cursor) : w.skip 0 = w := rfl
-
 @[simp] theorem length_unpack (x : UInt8) : (Serial.unpack x).length = 8 := List.length_ofFn
 
 theorem unpack_length (xs : List UInt8) :

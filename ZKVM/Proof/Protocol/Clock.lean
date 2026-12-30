@@ -7,7 +7,7 @@ the decoded message length and n, independently of 2^logSteps.
 -/
 namespace Uxn.ZK.Proof.Protocol
 open Code (bits decode)
-open Cost
+open Uxn.ZK.Proof.Cost
 open System.ofMachines
 
 private theorem grows (e : Edit) (bs : Bits) :
@@ -58,50 +58,5 @@ theorem decoded {α : Type} [Code α] {msg : Option Bits} {x : α}
     split at ok
     · next h => cases ok; exact congrArg some h.choose_spec.symm
     · contradiction
-
-theorem verifier_limit (degree n l : Nat) (x : PublicInput) (v : Receipt)
-    (ok : (bits (x,v)).length ≤ l) :
-    verifierTicks degree n x v.output ≤ (n+l+2)^(degree+2) := by
-  change ((bits x ++ (bits v.output ++ bits v.proofBytes)) : Bits).length ≤ l at ok
-  simp only [List.length_append] at ok
-  have log : x.logSteps ≤ (bits x).length := by
-    change x.logSteps ≤ (bits x.toInvocation ++ (List.replicate x.logSteps true ++ [false])).length
-    simp
-    omega
-  rw [verifierTicks,overhead,@Nat.pow_succ' (n+l+2) (degree+1)]
-  apply Nat.mul_le_mul
-  · change (bits x ++ bits v.output).length + 1 ≤ _
-    rw [List.length_append]
-    omega
-  · exact Nat.pow_le_pow_left (by omega) _
-
-def budget (a : Forger) (degree n : Nat) :=
-  ticks a n + (n + limit a n + 2)^(degree+2)
-
-def exponent (a : Forger) (degree : Nat) := (2*a.degree+2)*(degree+2)+1
-
-theorem polynomial (a : Forger) (degree n : Nat) (large : 8 ≤ n) :
-    budget a degree n ≤ n^(exponent a degree) := by
-  have len : (bits n).length = n+1 := by
-    change (List.replicate n true ++ [false]).length = n+1
-    simp
-  have clk : ticks a n ≤ n^(2*a.degree) := by
-    rw [ticks,len,Nat.pow_mul]
-    exact Nat.pow_le_pow_left (by nlinarith : n+1+2 ≤ n^2) _
-  have base : n + limit a n + 2 ≤ n^(2*a.degree+2) := by
-    rw [limit,len,Nat.pow_succ,Nat.pow_succ]
-    have x := Nat.mul_le_mul_left (n^(2*a.degree)*n) large
-    have y := Nat.mul_le_mul_left (n^(2*a.degree)) large
-    have z : n ≤ n^(2*a.degree)*n := Nat.le_mul_of_pos_left _ (pow_pos (by omega) _)
-    omega
-  have vc := Nat.pow_le_pow_left base (degree+2)
-  rw [← Nat.pow_mul] at vc
-  have more : ticks a n ≤ n^((2*a.degree+2)*(degree+2)) :=
-    clk.trans (Nat.pow_le_pow_right (by omega)
-      ((show 2*a.degree ≤ 2*a.degree+2 by omega).trans (Nat.le_mul_of_pos_right _ (by omega))))
-  rw [budget,exponent,Nat.pow_succ]
-  refine (Nat.add_le_add more vc).trans ?_
-  rw [← Nat.mul_two]
-  exact Nat.mul_le_mul_left _ (by omega)
 
 end Uxn.ZK.Proof.Protocol

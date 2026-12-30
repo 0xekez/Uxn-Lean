@@ -44,9 +44,4 @@ theorem build_replays (rows : Index h → Bits) (ext : Extends (build n id h row
       (((build_reads n id h (subtree rows true)).stable l.2).1).trans afterR
     exact parent_replays (ih (a := a) _ afterL) (ih (a := l.2) _ afterR) (top.2 b ext)
 
-theorem build_open (n id h : Nat) (rows : Index h → Bits) (a : Oracle) (i : Index h) :
-    let (tree,b) := build n id h rows a
-    (tree.path i).data = rows i ∧ walk n id i (tree.path i) b = (tree.root,b) :=
-  ⟨build_data n id h rows a i, build_replays (n := n) (id := id) (a := a) rows (.refl _) i⟩
-
 end Uxn.ZK.Proof.RO.Merkle

@@ -1,5 +1,5 @@
 import ZKVM.Proof.Universal.Relay.Links
-import ZKVM.Proof.Universal.Wide.Fold
+import ZKVM.Proof.Universal.Wide.Evaluation
 
 /-! Six auxiliary cells hold masked summaries of the incoming and
 outgoing page, host and memory ports. The original eight scan cells

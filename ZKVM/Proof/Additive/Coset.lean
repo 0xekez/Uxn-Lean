@@ -20,10 +20,6 @@ def Apart (x y : f.K) := u.vanish (y-x) ≠ 0
 
 variable {u}
 
-theorem Apart.flip (h : Apart u x y) : Apart u y x := by
-  have neg (z : f.K) : -z = z := neg_eq_of_add_eq_zero_left (f.cancel z)
-  simpa only [Apart,sub_eq_add_neg,neg,add_comm y x] using h
-
 theorem Apart.separate (h : Apart u x y) (i j : VectorBits d) :
     values u x i ≠ values u y j := by
   intro eq

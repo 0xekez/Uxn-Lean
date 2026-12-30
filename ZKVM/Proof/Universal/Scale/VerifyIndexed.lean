@@ -1,10 +1,13 @@
-import ZKVM.Proof.Universal.Scale.VerifyPaths
+import ZKVM.Proof.Universal.Scale.Oracle
 import ZKVM.Proof.Universal.Scale.VerifySample
 
 /-! The address index stores payload providers. Reverse insertion
 preserves first match even for malformed or repeated queries. -/
 namespace Uxn.ZK.Proof.Universal.Scale.Inspect
 open Protocol Proximity Codec
+
+def data (p : Pkt) (_ : Unit) := (p.path ()).data
+
 open private Fri.shaped from ZKVM.Proof.Universal.Fri.Test
 
 private def index (ps : List Pkt) :=

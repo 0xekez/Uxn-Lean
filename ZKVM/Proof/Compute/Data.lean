@@ -1,3 +1,4 @@
+import ZKVM.Proof.Stack.Growth
 import ZKVM.Proof.Compute.Bound
 
 /-!

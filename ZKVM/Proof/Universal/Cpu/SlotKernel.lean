@@ -53,8 +53,6 @@ def kernel : Kernel c h k 43 where
   input := Port.pick (signals.symm ctrl)
   output := Port.pick (signals.symm ctrl)
 
-theorem count : (kernel src ctrl aux out c h).air.count = 154 := rfl
-
 end
 
 theorem source_run (i : Fin 16) (r : Lane (Scalar c h) k) :

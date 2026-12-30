@@ -5,7 +5,7 @@ namespace Uxn.ZK.Proof.Universal.Codec
 open Protocol RO
 
 structure Pkt where
-  query : Query
+  query : Protocol.Query
   path : Unit → Merkle.Path query.height
 
 def Pkt.expand (p : Pkt) : Packet := ⟨p.query,p.path ()⟩

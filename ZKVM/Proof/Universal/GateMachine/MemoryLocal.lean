@@ -1,6 +1,5 @@
 import ZKVM.Proof.Universal.GateMachine.Packets
 import ZKVM.Proof.Universal.GateMachine.Clock
-import ZKVM.Proof.Universal.GateMachine.Layout
 
 /-! Evaluate all chronological and sorted memory residuals on arbitrary
 field cells. These calculations also apply away from the witness grid,

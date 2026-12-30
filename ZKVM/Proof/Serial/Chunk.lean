@@ -13,11 +13,6 @@ theorem chunkCost_mono {m n : Nat} (le : m ≤ n) : chunkCost m ≤ chunkCost n 
   unfold chunkCost
   omega
 
-theorem chunkCost_overhead (n : Nat) (large : 560 ≤ n) :
-    50 * (chunkCost n - n) ≤ n := by
-  unfold chunkCost
-  omega
-
 namespace Chunk
 
 def low (n : Nat) := List.ofFn (Routing.bits 8 (n%256))
@@ -56,14 +51,6 @@ theorem drop_low (n : Nat) (rest : Bits) : (low n ++ rest).drop 8 = rest :=
 
 theorem size_low (n : Nat) (rest : Bits) : size (n/256) (low n ++ rest) = n := by
   rw [size,take_low,value_low,Nat.div_add_mod]
-
-theorem split_size (q : Nat) (bs : Bits) (len : (bs.take 8).length = 8) :
-    size q bs / 256 = q ∧ low (size q bs) = bs.take 8 := by
-  have short := value_lt (bs.take 8)
-  unfold size
-  refine ⟨by omega,?_⟩
-  rw [low,show (256*q+value (bs.take 8))%256 = value (bs.take 8)%256 by omega]
-  exact low_value _ len
 
 end Chunk
 

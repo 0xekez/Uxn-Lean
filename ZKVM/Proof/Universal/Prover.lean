@@ -1,16 +1,11 @@
 import ZKVM.Proof.Universal.Materialize
+import ZKVM.Proof.Universal.Witness
 
 /-! Whole-matrix prover. The second assignment may depend on the
 memory challenge. Each mask and salt is an explicit argument, so
 completeness cannot exclude an unlucky draw or oracle response. -/
 namespace Uxn.ZK.Proof.Universal.Circuit
 open Geometry Protocol Proximity Uxn.ZK.Proof.Additive
-
-abbrev PrivateRows (c h k : Nat) := Mat (Fin k) (Row h) (Scalar c h)
-
-structure Witness (c h k l : Nat) where
-  before : PrivateRows c h k
-  after : Scalar c h → PrivateRows c h l
 
 structure Randomness (c h k l s : Nat) where
   base : Fin k → Cells c h
@@ -22,8 +17,6 @@ structure Randomness (c h k l s : Nat) where
 
 variable {n c h k l s : Nat} (v : Circuit n c h k l s)
     (label : Bits) (t : Witness c h k l) (r : Randomness c h k l s)
-
-def Honest := ∀ a, (v.gates a).Valid (Fin.append t.before (t.after a))
 
 def blindWord (r : Randomness c h k l s) :=
   expand (Uxn.ZK.Proof.Additive.extend (Constraint.subspace c 0 (h+1))

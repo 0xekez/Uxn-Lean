@@ -1,7 +1,6 @@
-import ZKVM.Proof.Universal.General
+import ZKVM.Proof.Universal.Processor.Uxn
 import ZKVM.Proof.Universal.Producer.Issue
 import ZKVM.Proof.Universal.Producer.Witness
-import ZKVM.Proof.Universal.PublicData.Shape
 import ZKVM.Proof.Universal.GateMachine.Residuals
 
 /-! The three machines share the instruction layout. Both the number of

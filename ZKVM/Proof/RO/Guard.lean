@@ -34,30 +34,10 @@ theorem and (a : Guard Q n c P) (b : Guard Q n d R) :
       rw [Nat.mul_left_comm w]
       omega
 
-theorem bound (a : Guard Q n c P) (play : Interaction)
-    (reads : ∀ r, Reads Q (play r)) (room : Q ≤ (m+1)/2)
-    (fail : ∀ r h, (play r {tape := h}).1 = true → ¬ P (play r {tape := h}).2.table) :
-    Game.wins m play.outcome * 2^n ≤ 2^m * (Q*c) := by
-  obtain ⟨w,f,wp,fc,r,ok⟩ := a
-  apply Nat.le_of_mul_le_mul_right _ wp
-  rw [Nat.mul_assoc,Nat.mul_assoc,Nat.mul_assoc Q,Nat.mul_comm c w]
-  refine (play.bound m _ reads r ?_ room).trans (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ fc))
-  intro coins h win
-  have len := (reads coins).length {tape := h}
-  exact Nat.le_of_not_lt fun lt => fail coins h win (ok _ (by simpa using len) lt)
-
 theorem replies (Q : Nat) (a : Replies) (pos : 0 < n) :
     Guard Q n 1 (fun t => ¬ a.Hit n t) := by
   refine ⟨2^Q,_,Nat.two_pow_pos _,by rw [Nat.mul_one],(Replies.trials a Q n).risk,?_⟩
   exact fun _ len low hit => Nat.not_le_of_lt low (Replies.score pos len hit)
-
-theorem references {L : Nat} (Q : Nat) (a : References L) (pos : 0 < n) :
-    Guard Q n (2*Q*L+Q) (a.Good Q n) := by
-  refine ⟨2^(2*n),_,Nat.two_pow_pos _,?_,a.risk Q n,?_⟩
-  · rw [Nat.mul_add]
-  · intro t _ low
-    rw [← Nat.pow_add,show n+2*n = 3*n by omega] at low
-    exact a.good pos low
 
 end Guard
 end Uxn.ZK.Proof.RO

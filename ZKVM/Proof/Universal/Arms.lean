@@ -31,14 +31,6 @@ def arms : Vector Arm 17 := #v[.hold,.padding,.execute,.resetStop,.resetStart,.r
   .bypass,.invoke,.argument,.separator false false,.separator false true,.separator true false,
   .separator true true,.interrupted,.endOfFile,.getByte,.halt]
 
-theorem listed (a : Arm) : ∃ i, arms.get i = a := by
-  have h : a ∈ arms.toList := by
-    cases a <;> try decide
-    rename_i s t
-    cases s <;> cases t <;> decide
-  obtain ⟨i,hi,m⟩ := List.getElem_of_mem h
-  exact ⟨⟨i,by simpa using hi⟩,by simpa [Vector.get] using m⟩
-
 structure Delta (R : Type) (d : Nat) where
   index : Lane R d
   offset : Lane R d

@@ -97,17 +97,6 @@ end Frame
 
 deriving instance DecidableEq for Host.Console, Host.ReturnTo, Host.Control
 
-private theorem residual_injective :
-    Function.Injective (fun s : ResidualState => (s.val.control, Frame.capture s.val)) := by
-  intro s t h
-  apply Subtype.ext
-  simpa only [s.property.1.restore_capture, t.property.1.restore_capture] using
-    congrArg (fun p : Host.Control × Frame => p.2.restore p.1) h
-
-instance : DecidableEq ResidualState := fun s t =>
-  decidable_of_iff ((s.val.control, Frame.capture s.val) = (t.val.control, Frame.capture t.val))
-    residual_injective.eq_iff
-
 section Transitions
 
 variable {s t : Host.State} {b : Host.Write} {k : Option UInt8 → Host.State}

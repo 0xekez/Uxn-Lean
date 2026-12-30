@@ -6,7 +6,7 @@ physical stacks. They leave the oracle unchanged and pay for
 all the random bits skipped while moving data.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost
+open Uxn.ZK.Proof.Cost
 
 abbrev Placement := Equiv.Perm Cost.Stack
 

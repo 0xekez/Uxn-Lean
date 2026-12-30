@@ -1,27 +1,14 @@
+import ZKVM.Proof.Universal.Front
 import ZKVM.Proof.Universal.Relations
 import ZKVM.Proof.Executable.Verifier
 import ZKVM.Proof.Executable.Prover
 import ZKVM.Proof.Realization.Transfer
-import ZKVM.Proof.Serial.Bytes
-import ZKVM.Proof.Uniform.Advantage
 
 /-! Whole-program STARK component boundaries. Only the prover and the
 simulation proof see the private trace. Tests see an authenticated public
 transcript. The specification's bit machines are witnesses in Prop. -/
 namespace Uxn.ZK.Proof.Universal
 open Code Realization
-
-structure Front (W : Type) where
-  trace : PublicInput → Stdin → W
-  valid : PublicInput → PublicOutput → W → Prop
-  honest : ∀ a : Run, valid a.input a.output (trace a.input a.stdin)
-  extract : ∀ x y t, valid x y t → ∃ w, Executes x w y
-
-/-- Valid traces and finishing executions describe exactly the same
-public statements, independently of the protocol used to prove them. -/
-theorem Front.realizable (f : Front W) (x : PublicInput) (y : PublicOutput) :
-    (∃ w, Executes x w y) ↔ ∃ t, f.valid x y t :=
-  ⟨fun ⟨w,h⟩ => ⟨_,f.honest ⟨x,w,y,h⟩⟩,fun ⟨t,h⟩ => f.extract x y t h⟩
 
 structure Argument (W : Type) where
   send : Nat → PublicInput → PublicOutput → W → Coins → RO.Read Protocol.Transcript
@@ -80,9 +67,6 @@ structure Algebra : Prop where
   extract : ∀ n, 0 < n → ∃ rule : Protocol.Rule n, ∀ x y,
     (¬ ∃ t, f.valid x y t) → Protocol.Rejects rule (a.tests n x y)
 
-def Private := ∀ choose observe : Cost.PPT,
-  ∃ e n₀, ∀ n ≥ n₀, ∃ k, Uniform.After choose observe (real (raw f a)) (view a) n (n^e) k
-
 /-- Plans describe the three streaming programs, including all verifier
 reads on untrusted receipts. Their clock degrees are inferred later. -/
 structure Programs : Prop where
@@ -106,53 +90,5 @@ theorem complete (h : Algebra f a) : Complete (raw f a) := by
   refine ⟨_,rfl,rfl,(check_accepts a ..).mpr ⟨cap,_,Serial.decode_encode ..,?_⟩⟩
   simp only [receive,Whole.receipt,Serial.decode_encode]
   exact Prod.ext ok rfl
-
-theorem secure (algebra : Algebra f a) (privateView : Private f a) (plans : Programs f a) :
-    Secure (system f a) := by
-  have failure : Executable.Producer.Rejects (raw f a) := by
-    intro i bad
-    simp only [raw,Option.isNone_iff_eq_none.mp (Option.isSome_eq_false_iff.mp bad)]
-  obtain ⟨p,k,produce⟩ := Executable.Producer.machine (raw f a) (complete f a algebra) failure plans.prove
-  obtain ⟨v,d,act⟩ := plans.checkBytes
-  obtain ⟨j,accept⟩ := Executable.clocked (accept := check a) (after := fun n x z g => (receive a n x z g).2)
-    act plans.succinct (fun n x z g h => Bool.eq_false_iff.mpr fun yes =>
-      h ((check_accepts a ..).mp yes).1)
-  obtain ⟨draws,same⟩ := produce (max k j) (le_max_left ..)
-  have eq : System.ofMachines p v.compile (max k j) = system f a :=
-    congrArg₂ System.mk (same v.compile) (accept _ (le_max_right ..) p)
-  refine ⟨⟨_,_,_,eq⟩,?_,?_,?_⟩
-  · intro n run r g
-    exact complete f a algebra n run (r ∘ Executable.Request.position ⟨n,run.input,run.stdin⟩) g
-  · rw [← eq]
-    apply Protocol.transfer _ _ _ a.tests _ (interactive f a algebra)
-    intro n _ x z g _ out yes
-    have matchOutput : out = (some [check a n x z g],(receive a n x z g).2) :=
-      (act n x z g).only yes
-    rw [matchOutput] at yes ⊢
-    have accepted : check a n x z g = true := by simpa using yes
-    obtain ⟨_,t,_,verified⟩ := (check_accepts a ..).mp accepted
-    exact ⟨t,verified⟩
-  · rw [← eq]
-    obtain ⟨s,l,run⟩ := plans.simulate.sampled
-    refine ⟨⟨s.compile,l+1⟩,fun choose observe =>
-      aligned_close choose observe ?_ ?_ (Uniform.close _ _ _ _ (privateView choose observe))⟩
-    · intro n u
-      have h := (draws n u).map (fun m g => ((decode Receipt (m g).1).map bits,(m g).2))
-      have id : (fun r g => ((decode Receipt (real (raw f a) n u r g).1).map bits,
-          (real (raw f a) n u r g).2)) = real (raw f a) n u := by
-        funext r g
-        unfold real
-        cases (raw f a).prove n u.input u.stdin r g with
-        | mk output oracle =>
-          cases output
-          · rfl
-          · simp only [Option.map_some,decode_receipt]
-      rw [id] at h
-      exact h
-    · intro n u
-      have ok := run (n,u)
-      rw [show Sources.simulate.span (n,u) = 1 from rfl,Nat.one_mul] at ok
-      exact (ok.draws (Nat.pow_lt_pow_right (by omega) (Nat.lt_succ_self l))).map
-        fun t g => ((t g).1.map (bits u.output ++ ·),(t g).2)
 
 end Uxn.ZK.Proof.Universal

@@ -7,11 +7,6 @@ variable {R S : Type} {d : Nat}
 def Small [CommRing R] (d : Nat) (w : Columns R[X]) :=
   (∀ i, Bounded d (w.carry i)) ∧ Bounded d w.byte
 
-theorem layout_map (g : R → S) (p : Lane R 136) : layout (g ∘ p) = (layout p).map g := rfl
-
-theorem layout_small [CommRing R] {p : Lane R[X] 136} (h : Bounded d p) : Small d (layout p) :=
-  ⟨fun _ _ => h _,fun _ => h _⟩
-
 section
 variable [CommRing R] {pc : Lane R[X] 16} {b : Tests.Bytes R[X]} {w : Columns R[X]}
 

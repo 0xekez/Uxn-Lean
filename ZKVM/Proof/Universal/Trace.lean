@@ -1,5 +1,5 @@
 import ZKVM.Proof.Universal.Host
-import ZKVM.Proof.Universal.Architecture
+import ZKVM.Proof.Universal.Front
 import ZKVM.Proof.Universal.Memory
 
 /-! A row contains one local transaction and, only for an input request,

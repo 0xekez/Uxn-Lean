@@ -80,7 +80,6 @@ theorem chain {t left : Nat} {s : Status} (rem : t + left = x.steps)
       exact rest n (by omega)
 end Board
 
-
 namespace Board
 theorem finish {x : PublicInput} {c h : Nat} {y : PublicOutput} {v : Board c h x}
     (ok : v.Checked y) (height : bootClockBits x ≤ h) :

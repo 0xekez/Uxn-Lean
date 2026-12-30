@@ -6,7 +6,7 @@ us infer space bounds for all intermediate computations directly
 from their running times.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost
+open Uxn.ZK.Proof.Cost
 
 private theorem edit_le (x : Bits) (e : Edit) : (edit e x).length ≤ x.length+1 := by
   cases e <;> simp [edit]

@@ -1,4 +1,5 @@
 import ZKVM.Proof.OracleMachine.Program
+import ZKVM.Proof.Protocol.Dispatch
 
 /-! Length-prefix an arbitrary statement in linear time, including
 statements longer than the polynomial bound on the proof itself. -/

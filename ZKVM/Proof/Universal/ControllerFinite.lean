@@ -68,11 +68,6 @@ theorem erased_phase (s : Console.State) :
   · exact congrArg (Phase.emit _ _) (ok k)
   · exact congrArg Phase.polling (ok k)
 
-theorem erased_pointer (s : Console.State) (eof : Bool) : pointer (some (erase s,eof)) = (0,0) := by
-  rcases s with ⟨r,_|k|⟨v,t,k⟩|k⟩
-  · rfl
-  all_goals cases k <;> rfl
-
 theorem erased_link (s : Console.State) (eof : Bool) :
     Link.encode Binary.base.K 0 (some (erase s,eof)) = Link.encode Binary.base.K 0 (some (s,eof)) :=
   congrArg (Link.mk _ _) (erased_phase s)

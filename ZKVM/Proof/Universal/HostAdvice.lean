@@ -95,9 +95,6 @@ structure Small (n : Nat) (w : Advice R[X] d) : Prop where
   status : Bounded n w.status
   payload : Bounded n w.payload
 
-theorem layout_small {p : Lane R[X] (2*d+48)} (h : Bounded n p) : Small n (layout p) :=
-  ⟨fun _ => h _,fun _ => h _,fun _ => h _,fun _ => h _,fun _ => h _,fun _ => h _⟩
-
 theorem degree {i j : Lane R[X] d} {a b : Lane R[X] 16} {x y : Lane R[X] 8} {w : Advice R[X] d}
     (hi : Bounded n i) (hj : Bounded n j) (ha : Bounded n a) (hb : Bounded n b)
     (hx : Bounded n x) (hy : Bounded n y) (hw : Small n w) :
@@ -108,14 +105,6 @@ theorem degree {i j : Lane R[X] d} {a b : Lane R[X] 16} {x y : Lane R[X] 8} {w :
     ZeroTest.degree ha hw.vector,ZeroTest.degree hb hw.newVector,
     ZeroTest.degree hx hw.status,ZeroTest.degree hy hw.payload⟩
 
-theorem nextIndex_degree {w : Advice R[X] d} {i : Lane R[X] d} (hw : Small n w)
-    (hi : Bounded n i) : Bounded n (nextIndex w i) :=
-  Add.output_degree hi (Cpu.bits_degree _) (by simp) hw.index
-
-theorem nextOffset_degree {w : Advice R[X] d} {i : Lane R[X] d} (hw : Small n w)
-    (hi : Bounded n i) : Bounded n (nextOffset w i) :=
-  Add.output_degree hi (Cpu.bits_degree _) (by simp) hw.offset
-
 theorem eval_residuals (t : R) (i j : Lane R[X] d) (a b : Lane R[X] 16)
     (x y : Lane R[X] 8) (w : Advice R[X] d) :
     (residuals i j a b x y w).map (eval t) =
@@ -123,14 +112,6 @@ theorem eval_residuals (t : R) (i j : Lane R[X] d) (a b : Lane R[X] 16)
         (eval t ∘ y) (w.map (eval t)) := by
   simp only [residuals,List.map_append,Add.eval_residuals,Cpu.eval_bits,eval_zero,
     ZeroTest.eval_residuals,map]
-
-theorem eval_nextIndex (t : R) (w : Advice R[X] d) (i : Lane R[X] d) :
-    eval t ∘ nextIndex w i = nextIndex (w.map (eval t)) (eval t ∘ i) := by
-  simp only [nextIndex,Add.eval_output,Cpu.eval_bits,eval_zero,map]
-
-theorem eval_nextOffset (t : R) (w : Advice R[X] d) (i : Lane R[X] d) :
-    eval t ∘ nextOffset w i = nextOffset (w.map (eval t)) (eval t ∘ i) := by
-  simp only [nextOffset,Add.eval_output,Cpu.eval_bits,eval_zero,map]
 
 end
 end Advice

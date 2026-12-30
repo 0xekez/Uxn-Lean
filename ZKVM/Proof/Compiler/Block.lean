@@ -1,4 +1,4 @@
-import ZKVM.ZK
+import ZKVM.Proof.History
 import Mathlib.Data.Finite.Sigma
 import Mathlib.Data.Fintype.EquivFin
 
@@ -8,7 +8,7 @@ machine tick, including a query that hits a previous oracle entry.
 Exit ports can be wired directly to another finite control graph.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost
+open Uxn.ZK.Proof.Cost
 
 abbrev Heads := Cost.Stack → Option Bool
 abbrev Edits := Cost.Stack → Edit

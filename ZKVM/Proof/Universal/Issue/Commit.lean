@@ -23,11 +23,6 @@ structure Prepared (e : Source I) (tag : I → Bits) (ls : I → List Layer) (d 
 variable (p : Prepared e tag ls d)
 include p
 
-theorem Prepared.pull {J : Type} {a : Source J} {f : J → I} (link : Link e a f) :
-    Prepared a (tag ∘ f) (ls ∘ f) (d ∘ f) :=
-  ⟨p.id.pull link,p.rows.pull link,p.data.pull link,p.extra.pull link,
-    p.compact.pull link,p.history.pull link⟩
-
 theorem Prepared.commit (mode : Cost.Access) (g : I → Oracle) (width : Counter e n) :
     Calls e mode g (fun i => record (tag i) (ls i) (send (n i) (ls i) (d i) (g i)).1)
       (fun i => (send (n i) (ls i) (d i) (g i)).2) := by

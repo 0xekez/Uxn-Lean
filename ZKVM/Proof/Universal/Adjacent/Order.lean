@@ -39,11 +39,6 @@ def order (h : Nat) : Fin (2^h) ≃ Row h :=
 
 def slots (h : Nat) (s : Fin (h+1)) : Row h := fun j => decide (j.val < s.val)
 
-theorem source_zero (c : Nat) (a : Row h) : (grid c (slots h)).source 0 a = a := by
-  funext j
-  change xor (a j) (decide (j.val < 0)) = a j
-  simp
-
 def Turns (n i : Nat) := n.testBit i = false ∧ ∀ j < i, n.testBit j = true
 
 theorem match_iff (n : Fin (2^h)) (i : Fin h) :

@@ -1,5 +1,4 @@
 import ZKVM.Proof.DecoderMachine.Scalar
-import ZKVM.Proof.TreeMachine.Chunk
 
 /-! A verifier candidate for a Rice-coded path field. Truncated
 candidates are harmless because the machine checks canonical bytes

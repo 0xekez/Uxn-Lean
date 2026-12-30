@@ -74,7 +74,4 @@ theorem Bit.ite (c : Bit e b) (yes : Computes e x) (no : Computes e y) :
   · exact (yes.on _).congr (fun i => (if_pos i.property).symm)
   · exact (no.on _).congr (fun i => (if_neg (Bool.eq_false_iff.mp i.property)).symm)
 
-theorem Bit.map {J : Type} (c : Bit e b) (a : J → I) :
-    Bit (e.map a) (fun j => b (a j)) := Computes.map c a
-
 end Uxn.ZK.Proof.Compute

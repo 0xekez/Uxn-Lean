@@ -81,13 +81,6 @@ theorem difference (f : Binary) (x y : BitVec n) (w : Lane f.K n)
   simpa [liftBit,one,BitVec.sub_eq_add_neg,BitVec.neg_eq_not_add,BitVec.add_assoc] using
     output_honest f x (~~~y) true
 
-theorem less (f : Binary) (x y : BitVec (n+1)) (w : Lane f.K (n+1))
-    (h : Vanish (residuals (bits f.K x) (complement (bits f.K y)) 1 w)) :
-    1 - w (Fin.last n) = liftBit (x.ult y) := by
-  rw [← bits_not] at h
-  rw [(correct f x (~~~y) true w).mp h,BitVec.ult_eq_not_carry,lift_not f]
-  rfl
-
 theorem degree [CommRing R] {d : Nat} {x y w : Lane R[X] n} {c : R[X]}
     (hx : Bounded d x) (hy : Bounded d y) (hc : c.natDegree ≤ d) (hw : Bounded d w) :
     Quadratic d (residuals x y c w) := by

@@ -1,5 +1,4 @@
-import ZKVM.Proof.Protocol.Dispatch
-import ZKVM.Proof.Proximity.Calls
+import ZKVM.Proof.Proximity.System
 
 /-! Each opened row contains one fixed-width field element per column
 followed by the salt. A column index determines its bit offset. -/

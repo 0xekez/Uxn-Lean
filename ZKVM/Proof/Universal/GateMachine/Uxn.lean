@@ -1,7 +1,6 @@
-import ZKVM.Proof.Universal.General
+import ZKVM.Proof.Universal.Processor.Uxn
 import ZKVM.Proof.Universal.GateMachine.Residuals
 import ZKVM.Proof.Universal.GateMachine.Host.Check
-import ZKVM.Proof.Universal.ProcessorGates
 
 /-! The general processor's local constraints and ports are computable
 from the opened columns, the site and the public statement. -/

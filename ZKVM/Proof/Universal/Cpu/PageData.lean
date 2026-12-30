@@ -27,10 +27,6 @@ def Data.signals (x : Data) (R : Type) [Zero R] [One R] :=
 theorem Data.bounds {x : Data} (h : x.Valid) :
     x.accesses.length ≤ 13 ∧ x.retire.writes.length ≤ 1 := Body.matches_bounds _ _ _ h
 
-theorem Data.event_bound {x : Data} (h : x.Valid) : x.events.length ≤ 13 := by
-  unfold events SlotRouter.events
-  cases x.mode <;> simp [(Data.bounds h).1]
-
 /-- Disabled pages have a valid BRK transaction, and emit no memory
 events. The dummy registers are private wires on these pages. -/
 def Data.dummy : Data :=
@@ -85,9 +81,6 @@ theorem witness_row (x : Data) (i : Fin 16) :
     row.map (witness f x i) = Row.encode f.K x.regs x.accesses x.retire := by
   rw [read_row,witness_cpu,Repeated.honest_row]
 
-theorem witness_matches (x : Data) (i : Fin 16) : Matches x (witness f x i) i :=
-  ⟨witness_row f x i,witness_ctrl f x i,witness_slot f x i⟩
-
 theorem complete (x : Data) (h : x.Valid) : Valid (witness f x) := by
   have hs (i : Fin 16) (j : Fin 13) :
       (row.slots j).map (witness f x i) = Slot.encode f.K x.accesses[j.val]? :=
@@ -97,7 +90,5 @@ theorem complete (x : Data) (h : x.Valid) : Valid (witness f x) := by
     exact Repeated.complete f _ _ _ h
   · apply (SlotRouter.valid_iff (Data.bounds h).1 hs (witness_ctrl f x)).mpr
     exact ⟨funext (witness_aux f x),funext (witness_slot f x)⟩
-
-theorem padding_valid : Valid (witness f Data.dummy) := complete f _ Data.dummy_valid
 
 end Uxn.ZK.Proof.Universal.Cpu.PageUnit

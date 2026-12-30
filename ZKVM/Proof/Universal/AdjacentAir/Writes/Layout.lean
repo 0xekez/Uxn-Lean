@@ -66,8 +66,6 @@ def layout : Layout c h k 1 where
   input := edge scan 0
   output := edge scan 1
 
-theorem count : (layout events scan alpha ys).count = 4 := rfl
-
 abbrev Samples (h : Nat) := Lane (Option Host.Write) (2^h)
 
 variable (m : Matrix c h k) (xs : Samples h)

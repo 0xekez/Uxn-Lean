@@ -1,4 +1,5 @@
-import ZKVM.Proof.Stack.Growth
+import ZKVM.ZK
+import Mathlib.Algebra.Order.Ring.Nat
 
 /-!
 Polynomial bounds for a family of computations. The index keeps
@@ -43,13 +44,6 @@ theorem pow (p : Poly s f) (d : Nat) : Poly s (fun i => f i ^ d) := by
   exact ⟨e*d,fun i => by rw [Nat.pow_mul]; exact Nat.pow_le_pow_left (h i) _⟩
 
 theorem power (d : Nat) : Poly s (fun i => (s i+2)^d) := ⟨d,fun _ => le_rfl⟩
-
-theorem sub (p : Poly s f) (g : I → Nat) : Poly s (fun i => f i - g i) :=
-  p.mono fun _ => Nat.sub_le ..
-
-theorem choose (p : Poly s f) (q : Poly s g) (b : I → Bool) :
-    Poly s (fun i => if b i then f i else g i) :=
-  (p.add q).mono (by intro i; split <;> omega)
 
 theorem map (p : Poly s f) (a : J → I) :
     Poly (fun j => s (a j)) (fun j => f (a j)) := by

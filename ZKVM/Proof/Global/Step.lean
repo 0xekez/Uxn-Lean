@@ -12,7 +12,6 @@ open Interpreter (ResidualState)
 inductive State where
   | live (host : ResidualState) (eof : Bool)
   | stopped (code : UInt32)
-  deriving DecidableEq
 
 abbrev Token := Option UInt8
 
@@ -73,43 +72,5 @@ theorem advance (h : Meets (n+1) q w y) :
       obtain ⟨xs,e,r⟩ := h
       exact ⟨{y with writes := xs},by simp [emit,← e],allow,r⟩
     · next _ _ _ k eq => rw [eq] at h; exact ⟨y,rfl,allow,h⟩
-
-/-- Reconstruct stdin backwards, supplying a byte precisely at a read.
-In particular the tail of a stream after its first EOF must be empty. -/
-theorem prepend (u : Token) (h : Meets n (step q u).next w y) :
-    ∃ input, Meets (n+1) q input (emit (step q u).write y) := by
-  cases q with
-  | stopped c => exact ⟨[],h⟩
-  | live s eof =>
-    revert h
-    rw [step]
-    split <;> intro h
-    · next eq => exact ⟨[],fun _ => rfl,by rw [Finishes,eq]; exact h⟩
-    · next t eq =>
-      obtain ⟨allow,rest⟩ := h
-      exact ⟨w,allow,by change Finishes _ _ _ y; rw [Finishes,eq]; exact rest⟩
-    · next k eq =>
-      cases eof with
-      | true =>
-        obtain ⟨allow,rest⟩ := h
-        have empty := allow rfl
-        subst w
-        exact ⟨[],fun _ => rfl,by change Finishes _ _ _ y; rw [Finishes,eq]; exact rest⟩
-      | false =>
-        cases u with
-        | none =>
-          obtain ⟨allow,rest⟩ := h
-          have empty := allow rfl
-          subst w
-          exact ⟨[],by nofun,by change Finishes _ _ _ y; rw [Finishes,eq]; exact rest⟩
-        | some b =>
-          obtain ⟨_,rest⟩ := h
-          exact ⟨b::w,by nofun,by change Finishes _ _ _ y; rw [Finishes,eq]; exact rest⟩
-    · next b t eq =>
-      obtain ⟨allow,rest⟩ := h
-      exact ⟨w,allow,by change Finishes _ _ _ (emit (some b) y); rw [Finishes,eq]; exact ⟨y.writes,rfl,rest⟩⟩
-    · next _ _ _ k eq =>
-      obtain ⟨allow,rest⟩ := h
-      exact ⟨w,allow,by change Finishes _ _ _ y; rw [Finishes,eq]; exact rest⟩
 
 end Uxn.ZK.Proof.Global

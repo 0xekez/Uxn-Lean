@@ -171,5 +171,4 @@ def encode (label : Bits) (t : Transcript) : ByteArray :=
   simp only [Serial.encode,List.toList_toArray,view,emit,List.nil_append]
   rfl
 
-
 end Uxn.ZK.Proof.Universal.EmitBytes

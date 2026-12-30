@@ -112,7 +112,6 @@ theorem rows_get [Zero A] (x : Fin k → Tree A d) (i : Fin (2^d)) (q : Fin k) :
     (rows x)[i.val][q.val] = (x q).get (addr d i) := by
   rw [rows,placed _ _ _ _ _ q (by decide) i (by simp),Vector.getElem_ofFn]
 
-
 private def tabulate (f : Fin m → A) :
     {d : Nat} → (a s : Nat) → (∀ i : Fin (2^d), a+s*i.val < m) → Tree A d
   | 0, a, _, ok => .one (f ⟨a,by simpa using ok ⟨0,by decide⟩⟩)
@@ -156,7 +155,6 @@ theorem shift_row (mask : Row d) (i : Fin (2^d)) :
   exact congrArg _ (congrFun (row_index mask) j)
 
 end Coset
-
 
 variable {c h k s : Nat} {slots : Fin s → Row h}
 

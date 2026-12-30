@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Ticks
-import ZKVM.Proof.Universal.Cpu.Layout
 
 /-! The link between ticks contains registers and the host continuation.
 An inactive link represents an execution which has already halted. Unlike

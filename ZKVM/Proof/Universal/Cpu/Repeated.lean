@@ -90,10 +90,6 @@ theorem complete (r : Regs) (xs : List Access) (t : Retire)
   rw [honest_eq]
   exact encode_valid _ (Body.complete f _ _ _ h)
 
-def dummy : Rows f.K := encode (Body.dummy f)
-
-theorem dummy_valid : Valid (dummy f) := encode_valid _ (Body.dummy_valid f)
-
 theorem sound (p : Rows f.K) (ok : Valid p) :
     ∃ r xs t, (∀ i, row.map (p i) = Row.encode f.K r xs t) ∧ Bus.Matches (cpu r) xs t ∧
       xs.length ≤ 13 ∧ t.writes.length ≤ 1 := by

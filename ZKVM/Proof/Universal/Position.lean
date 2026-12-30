@@ -95,7 +95,6 @@ theorem scatter_at {α : Type} (height : bootClockBits x ≤ h) (g : Nat → Opt
     scatter x h g (BootSlots.index height n 15) = g n.val := by
   simp [scatter,enabled_at,tick_at]
 
-
 variable {α : Type}
 
 theorem ofFn_filter (n : Nat) (f : Nat → Option α) :

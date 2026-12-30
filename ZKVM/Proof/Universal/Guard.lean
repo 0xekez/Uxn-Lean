@@ -44,7 +44,6 @@ def sub (a b : Form K k) : Form K k where
 instance : Add (Form K k) := ⟨add⟩
 instance : Sub (Form K k) := ⟨sub⟩
 
-@[simp] theorem at_wire (r : Lane K k) (i : Fin k) : atRow r (wire i) = r i := rfl
 @[simp] theorem at_zero (r : Lane K k) : atRow r 0 = 0 := rfl
 @[simp] theorem at_one (r : Lane K k) : atRow r 1 = 1 := rfl
 @[simp] theorem at_add (r : Lane K k) (a b : Form K k) :

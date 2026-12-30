@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Streaming.Compress
-import ZKVM.Proof.Universal.Wide.Transform
 
 /-! The trace columns are mixed before evaluation. Keep both running
 coefficient sums and the quotient sum in native lanes. The challenge

@@ -63,44 +63,4 @@ theorem linked_iff (s : PortBits (Fin k) d) (dst : Fin k) (m : Matrix c h k)
   have lt : i.val < rs.length := by rw [size]; exact i.isLt
   simp [List.getElem?_eq_getElem lt]
 
-theorem mem_of_perm {b : Before c h}
-    (wide : width x.logSteps ≤ (FieldAt c h).width)
-    (perm : (List.ofFn (value b)).Perm (expected (FieldAt c h) x h))
-    (linked : Linked b x.logSteps rs) {p : Packet} (mem : p ∈ rs.filterMap id) :
-    p ∈ table x := by
-  obtain ⟨a,hin,eq⟩ := List.mem_filterMap.mp mem
-  change a = some p at eq
-  subst a
-  obtain ⟨i,lt,hit⟩ := List.mem_iff_getElem.mp hin
-  let n : Fin (2^h) := ⟨i,lt.trans_eq linked.1⟩
-  obtain ⟨valid,same⟩ := linked.2 n p ((List.getElem?_eq_getElem lt).trans (congrArg some hit))
-  have member := perm.subset (List.mem_ofFn.mpr ⟨n,same⟩)
-  obtain ⟨q,inside,eq⟩ := List.mem_map.mp member
-  rcases List.mem_append.mp inside with first|tail
-  · obtain ⟨y,hy,rfl⟩ := List.mem_map.mp first
-    have fit : Fits x.logSteps y := bounds hy
-    have equal := pack_inj _ wide fit valid eq
-    exact equal ▸ hy
-  · have none : q = none := (List.mem_replicate.mp tail).2
-    subst q
-    exact False.elim (pack_ne_zero _ wide p eq.symm)
-
-theorem extract {b : Before c h} {a : After c h} {z : Scalar c h}
-    (wide : width x.logSteps ≤ (FieldAt c h).width)
-    (valid : (layout c h x z).air.Valid (Fin.append b a))
-    (safe : (test x b).SoundAt z) (linked : Linked b x.logSteps rs) :
-    ∀ p ∈ rs.filterMap id, p ∈ table x :=
-  fun _ mem => mem_of_perm wide (permutation valid safe) linked mem
-
-/-- The exceptional set is fixed by one base column before seeing z,
-even if the auxiliary rows and the reported host requests are adaptive. -/
-theorem implication (bound : (table x).length ≤ 2^h)
-    (wide : width x.logSteps ≤ (FieldAt c h).width) (b : Before c h) :
-    ∃ bad : Finset (Scalar c h), bad.card ≤ 2^h ∧ ∀ z ∉ bad, ∀ (a : After c h) (rs : Requests),
-      (layout c h x z).air.Valid (Fin.append b a) → Linked b x.logSteps rs →
-        ∀ p ∈ rs.filterMap id, p ∈ table x := by
-  obtain ⟨bad,small,good⟩ := (test x b).exceptions
-  rw [test_size bound] at small
-  exact ⟨bad,small,fun z fresh _ _ valid => extract wide valid (good z fresh)⟩
-
 end Uxn.ZK.Proof.Universal.AdjacentAir.ArgumentSlots

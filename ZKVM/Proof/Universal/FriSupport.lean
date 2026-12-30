@@ -70,11 +70,6 @@ theorem replies (n : Nat) (P : Position b h → Prop) :
 domain has half as many points as the top layer. -/
 def foldExtra (n b h : Nat) := h + (b+3) - 2*n
 
-theorem fold_width (n b h : Nat) :
-    n + (2*n + foldExtra n b h) = max (3*n) (n + (h+(b+3))) := by
-  unfold foldExtra
-  omega
-
 theorem fold_replies (D : Layers K b h) (n : Nat) {j : Nat} (lt : j < h)
     (f : Position b (j+1) → K) {read : Bits → K}
     (inj : InjectsAt (n + (2*n + foldExtra n b h)) read) :
@@ -90,14 +85,6 @@ theorem fold_replies (D : Layers K b h) (n : Nat) {j : Nat} (lt : j < h)
     by unfold foldExtra; omega)
 
 variable (D : Layers K b h) (w : Tables K b) (z : Nat → K)
-
-theorem detect (n : Nat) (safe : Safe D w z)
-    (last : w 0 ∈ rs (D.points 0) (degree b 0)) :
-    ∃ bad : Finset (Queries n b h), bad.card * 2^n ≤ 2^bits n b h ∧
-      ∀ q ∉ bad, (∀ i, GoodPath D w z (q i)) →
-        ∃ v ∈ rs (D.points h) (degree b h), ∀ i, GoodPath D w z i → w h i = v i := by
-  obtain ⟨bad,bound,ok⟩ := sample n (GoodPath D w z)
-  exact ⟨bad,bound,fun q out pass => recover D w z safe last (ok q out pass)⟩
 
 /-- An honestly folded codeword passes every possible path and terminal check. -/
 theorem complete (code : w h ∈ rs (D.points h) (degree b h))

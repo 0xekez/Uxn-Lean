@@ -212,7 +212,6 @@ def binary {f : Binary} {a : Ops f.width} (ok : Correct f a) : Binary where
     rw [power_correct ok,xor,ok.mul,Equiv.apply_symm_apply,Equiv.apply_symm_apply] at eq
     exact eq
 
-
 /-- A single multiplication table at the byte boundary truncates the
 recursion. Its entries are computed by the same recurrence and hence
 do not require a trusted table of field constants. -/

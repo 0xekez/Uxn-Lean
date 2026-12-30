@@ -86,24 +86,4 @@ theorem dispatch (b : Byte) :
     exact ⟨lo,rfl⟩
   all_goals exact ⟨⟨h.1,rfl⟩,h.2.symm⟩
 
-def select {R : Type} (w : Columns R) : Route → R
-  | .ordinary op => primary w (code op)
-  | .special i => secondary w i
-
-theorem selector {R : Type} [Field R] (b : Byte) (w : Columns R)
-    (ok : Vanish (residuals (bits R b) w)) (t : Route) [Decidable (route b = t)] :
-    select w t = if route b = t then 1 else 0 := by
-  obtain rfl := (correct b w).mp ok
-  have h := (dispatch b).1
-  generalize route b = r at *
-  cases r <;> cases t <;>
-    simp only [Route.valid,select,primary_honest,secondary_honest] at *
-  · classical
-    simp only [h,code_injective.eq_iff,Route.ordinary.injEq]
-  · rename_i op i _
-    simp only [h,code_ne_zero op,false_and,reduceCtorEq,if_false]
-  · rename_i i op _
-    simp only [h.1,Ne.symm (code_ne_zero op),reduceCtorEq,if_false]
-  · simp [h]
-
 end Uxn.ZK.Proof.Universal.Cpu.Decode

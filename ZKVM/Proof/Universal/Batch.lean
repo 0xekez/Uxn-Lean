@@ -70,14 +70,6 @@ theorem fold_zero (z : K) {xs : List K} (vanish : ∀ x ∈ xs, x = 0) :
     simp only [List.forall_mem_cons] at vanish
     simp [fold, vanish.1, ih vanish.2]
 
-theorem composition_zero {I : Type} (z : K) {columns : List (I → K)}
-    (vanish : ∀ f ∈ columns, ∀ i, f i = 0) (i : I) :
-    fold z (columns.map (· i)) = 0 := by
-  apply fold_zero
-  intro x hx
-  obtain ⟨f,hf,rfl⟩ := List.mem_map.mp hx
-  exact vanish f hf i
-
 noncomputable section
 open Polynomial
 

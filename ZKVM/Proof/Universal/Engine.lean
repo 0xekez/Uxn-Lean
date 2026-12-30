@@ -1,7 +1,5 @@
-import ZKVM.Proof.Universal.Wide.Transform
 import ZKVM.Proof.Universal.Wide.Fold
 import ZKVM.Proof.Universal.Wide.Pieces
-import ZKVM.Proof.Universal.Stripe
 import ZKVM.Proof.Universal.Direct
 import ZKVM.Proof.Universal.LazyRows
 

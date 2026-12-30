@@ -53,8 +53,4 @@ theorem Recorded.extend {n id : Nat} {node : Node} {d : Bits} {h g : Oracle}
     (a : Recorded h.table n id node d) (ext : Extends h g) : Recorded g.table n id node d :=
   Block.Observed.extend a ext
 
-theorem Recorded.unique {t : History} {n id : Nat} {a b : Node} {d : Bits}
-    (ha : Recorded t n id a d) (hb : Recorded t n id b d) (clean : ¬ Block.Collision n t) :
-    a = b := (frame_inj (Block.Observed.unique ha hb clean)).2.2
-
 end Uxn.ZK.Proof.RO.Merkle

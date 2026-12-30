@@ -2,28 +2,13 @@ import Uxn.Host
 
 namespace Uxn.ZK
 
-/-!
-## Machines
-
-A proof is zero-knowledge w.r.t. a computationally bounded
-adversary. A simple stack `Machine` is defined. A polynomial-time
-machine (`PPT`) is defined. A computationally-bounded adversary is a
-PPT.
--/
-
 abbrev Bits := List Bool
 abbrev Coins := Nat → Bool
+abbrev Oracle := Bits → Bool
 
-structure Oracle where
-  tape : Coins
-  table : List (Bits × Bool) := []
+abbrev Query (m : Type → Type) := Bits → Option Bool → m Bool
 
-def Oracle.answer (h : Oracle) (key : Bits) (program : Option Bool) : Bool × Oracle :=
-  match h.table.lookup key with
-  | some b => (b, h)
-  | none =>
-    let b := program.getD (h.tape 0)
-    (b, ⟨h.tape ∘ Nat.succ, (key, b) :: h.table⟩)
+def Oracle.read (H : Oracle) : Query Option := fun key _ => some (H key)
 
 namespace Cost
 
@@ -38,11 +23,8 @@ def edit : Edit → Bits → Bits
   | .push b, s => b :: s
 
 inductive Stack
-  /-- Holds the input at start and the output at halt. -/
   | io
-  /-- Holds the oracle key and is cleared after each query. -/
-  | key
-  /-- Initially empty working storage. -/
+  | aux
   | work
 
 inductive Instruction (Q : Type)
@@ -53,41 +35,33 @@ inductive Instruction (Q : Type)
 structure Machine where
   states : Nat
   start : Fin states
-  /-- Each step sees the current state, the top of each stack and a random bit. -/
   step : Fin states → (Stack → Option Bool) → Bool → Instruction (Fin states)
 
-inductive Access
-  | readOnly
-  | simulation
-  deriving DecidableEq
+variable {m : Type → Type} [Monad m] [MonadLiftT Option m]
 
-def Machine.run (M : Machine) (access : Access) :
-    Nat → Fin M.states → (Stack → Bits) → Coins → Oracle → Option Bits × Oracle
-  | 0, _, _, _, h => (none, h)
-  | t + 1, q, s, r, h =>
+def Machine.run (M : Machine) (ask : Query m) :
+    Nat → Fin M.states → (Stack → Bits) → Coins → m Bits
+  | 0, _, _, _ => liftM none
+  | t + 1, q, s, r =>
     match M.step q (fun i => (s i).head?) (r 0) with
-    | .halt => (some (s .io), h)
+    | .halt => pure (s .io)
     | .move next change =>
-      M.run access t next (fun i => edit (change i) (s i)) (r ∘ Nat.succ) h
-    | .query next p =>
-      if access = .readOnly ∧ p.isSome then (none, h)
-      else
-        let (b, h') := h.answer (s .key) p
-        M.run access t (next b) (fun | .key => [] | i => s i) (r ∘ Nat.succ) h'
+      M.run ask t next (fun i => edit (change i) (s i)) (r ∘ Nat.succ)
+    | .query next p => do
+      M.run ask t (next (← ask (s .aux) p))
+        (fun | .aux => [] | i => s i) (r ∘ Nat.succ)
 
-def Machine.eval (M : Machine) (access : Access) (ticks : Nat) (input : Bits) :=
-  M.run access ticks M.start (fun | .io => input | _ => [])
+def Machine.eval (M : Machine) (ask : Query m) (ticks : Nat) (input : Bits) :=
+  M.run ask ticks M.start (fun | .io => input | _ => [])
 
 structure PPT where
   machine : Machine
   degree : Nat
 
-def PPT.eval (A : PPT) (access : Access) (input : Bits) :=
-  A.machine.eval access ((input.length + 2) ^ A.degree) input
+def PPT.eval (A : PPT) (ask : Query m) (input : Bits) :=
+  A.machine.eval ask ((input.length + 2) ^ A.degree) input
 
 end Cost
-
-/-! ## Games -/
 
 def Coins.split (r : Coins) : Coins × Coins :=
   (fun i => r (2 * i), fun i => r (2 * i + 1))
@@ -96,49 +70,24 @@ abbrev Game := (security : Nat) → Coins → Bool
 
 namespace Game
 
-/--
-(w.testBit n) is true iff the nth bit of w is 1.
-([0, 2^m).map fun w => w.testBit) is, therefore, the set of functions from [m]→Bool
-which for n>m always return false.
-wins is the number of such functions `test` evaluates to true on.
--/
+def withOracle (play : Oracle → Game) : Game :=
+  fun n tape =>
+    let (oracle, coins) := tape.split
+    play (oracle ∘ keyIndex) n coins
+where
+  keyIndex (key : Bits) := key.foldr (fun b i => 2 * i + 1 + b.toNat) 0
+
 def wins (tapeBits : Nat) (test : Coins → Bool) : Nat :=
   (List.range (2 ^ tapeBits)).countP fun w => test w.testBit
 
-/--
-For randomized algorithms `a` and `b`, security parameter n, and
-randomness r
-
-  Advantage(r) = |P_r[A(n,r)=true]-P_r[B(n,r)=true]|
-
-`a` and `b` are "close" if the advantage eventually becomes smaller
-than every inverse polynomial.
-
-  ∀ r, ∀ d, ∃ N, ∀ n ≥ N, Advantage(r) ≤ 1/n^d
-
-In our context, a machine can take a bounded number of steps, call
-it `m`. A step can read one value from r. Hence, there are 2^m
-perceptualy-distinct values for `r`: `wins m (a n)` is the number
-of which `a` returns true on. Hence,
-
-  Advantage(r) = |(wins m (a n))/2^m - (wins m (b n))/2^m|
-
-Rearanging this gives the formula below. ∃ K : Nat, ∀ m ≥ K asserts
-there exists a safe value for the security parameter.
--/
 def Close (a b : Game) : Prop :=
-  ∀ d : Nat, ∃ minSecurity : Nat, ∀ security ≥ minSecurity,
-    ∃ minBits : Nat, ∀ tapeBits ≥ minBits,
-      Int.natAbs (wins tapeBits (a security) - wins tapeBits (b security)) * security ^ d
-        ≤ 2 ^ tapeBits
+  ∀ d : Nat, Eventually fun security => Eventually fun tapeBits =>
+    Int.natAbs (wins tapeBits (a security) - wins tapeBits (b security)) * security ^ d
+      ≤ 2 ^ tapeBits
+where
+  Eventually (p : Nat → Prop) : Prop := ∃ k, ∀ i ≥ k, p i
 
 end Game
-
-/-! ## Interface
-
-A public input is a program, arguments, and a bound on its
-steps. Private inputs come from standard input.
- -/
 
 structure Invocation where
   rom : ByteArray
@@ -182,13 +131,6 @@ structure Receipt where
   output : PublicOutput
   proofBytes : ByteArray
 
-/-! ## Encodings
-
-Conversion between types and input to `Machine` (for example, `Nat →
-List Bool`). Because encodings are input, these decide the
-interpretation of Machine's algorithmic complexity.
--/
-
 class Code (α : Type) where
   bits : α → Bits
 
@@ -226,120 +168,106 @@ noncomputable def decode (α : Type) [Code α] : Option Bits → Option α
 
 end Code
 
-/-! ## ZKVM -/
-
 open Code (bits decode)
 open Game (Close)
 
 structure System where
-  prove : (security : Nat) → PublicInput → Stdin → Coins → Oracle → Option Receipt × Oracle
-  verify : (security : Nat) → PublicInput → Receipt → Oracle → Bool
+  prove : (security : Nat) → PublicInput → Stdin → Coins → Option Receipt
+  verify : (security : Nat) → PublicInput → Receipt → Bool
 
-/-! ### Efficiency -/
-
-noncomputable def System.ofMachines (prover verifier : Cost.Machine) (degree : Nat) : System where
-  prove security x w coins h :=
-    let (msg, h') := prover.eval .readOnly (proverTicks security x w)
-      (bits (security, x, w, x.steps)) coins h
-    (decode Receipt msg, h')
-  verify security x receipt h :=
-    if receipt.proofBytes.size ≤ overhead security x then
-      (verifier.eval .readOnly (verifierTicks security x receipt.output)
-        (bits (security, x, receipt)) (fun _ => false) h).1 == some [true]
-    else false
-where
-  overhead (security : Nat) (x : PublicInput) : Nat :=
-    (security + x.logSteps + 2) ^ (degree + 1)
-  proverTicks (security : Nat) (x : PublicInput) (w : Stdin) : Nat :=
-    ((bits (x, w)).length + x.steps + 1) * overhead security x
-  verifierTicks (security : Nat) (x : PublicInput) (y : PublicOutput) : Nat :=
-    ((bits (x, y)).length + 1) * overhead security x
-
-def Efficient (P : System) : Prop :=
+def Efficient (system : Oracle → System) : Prop :=
   ∃ (prover verifier : Cost.Machine) (degree : Nat),
-    System.ofMachines prover verifier degree = P
+    ∀ H security (x : PublicInput),
+      let P := system H
+      let overhead := (security + x.logSteps + 2) ^ (degree + 1)
 
-/-! ### Completeness -/
+      (∀ (w : Stdin) coins,
+        let ticks := ((bits (x, w)).length + x.steps + 1) * overhead
+        P.prove security x w coins =
+          decode Receipt (prover.eval H.read ticks
+            (bits (security, x, w, x.steps)) coins)) ∧
+
+      ∀ receipt : Receipt,
+        let ticks := ((bits (x, receipt.output)).length + 1) * overhead
+        P.verify security x receipt =
+          if receipt.proofBytes.size ≤ overhead then
+            verifier.eval H.read ticks (bits (security, x, receipt))
+              (fun _ => false) == some [true]
+          else false
 
 def Complete (P : System) : Prop :=
-  ∀ security (run : Run) coins h,
-    let (msg, h') := P.prove security run.input run.stdin coins h
-    ∃ receipt, msg = some receipt ∧ receipt.output = run.output ∧
-      P.verify security run.input receipt h' = true
-
-/-! ### Soundness -/
+  ∀ security (run : Run) coins,
+    ∃ receipt,
+      P.prove security run.input run.stdin coins = some receipt ∧
+      receipt.output = run.output ∧
+      P.verify security run.input receipt = true
 
 abbrev Forger := Cost.PPT
 
 open Classical in
-noncomputable def forgery (P : System) (forger : Forger) : Game :=
-  fun security tape =>
-    let (oracle, coins) := tape.split
-    let (msg, h) := forger.eval .readOnly (bits security) coins { tape := oracle }
-    match decode (PublicInput × Receipt) msg with
+noncomputable def forgery (P : Oracle → System) (forger : Forger) : Game :=
+  Game.withOracle fun H n coins =>
+    match decode (PublicInput × Receipt)
+        (forger.eval H.read (bits n) coins) with
     | none => false
     | some (x, receipt) =>
-      decide (P.verify security x receipt h = true ∧ ¬ ∃ w, Executes x w receipt.output)
+      decide ((P H).verify n x receipt = true ∧
+        ¬ ∃ w, Executes x w receipt.output)
 
-def Sound (P : System) : Prop :=
+def Sound (P : Oracle → System) : Prop :=
   ∀ forger : Forger, Close (forgery P forger) (fun _ _ => false)
 
-/-! ### Zero knowledge -/
-
 abbrev Simulator := Cost.PPT
-abbrev Producer := (security : Nat) → Run → Coins → Oracle → Option Bits × Oracle
 
-def real (P : System) : Producer :=
-  fun security run coins h =>
-    let (receipt, h') := P.prove security run.input run.stdin coins h
-    (receipt.map bits, h')
+abbrev Session := StateT (Bits → Option Bool) Option
 
-def ideal (simulator : Simulator) : Producer :=
-  fun security run coins h =>
-    let (proof, h') := simulator.eval .simulation
-      (bits (security, run.input, run.output, run.input.steps)) coins h
-    (proof.map (bits run.output ++ ·), h')
+def Oracle.answer (H : Oracle) : Query Session :=
+  fun key program answers =>
+    match answers key with
+    | some b => some (b, answers)
+    | none =>
+      let b := program.getD (H key)
+      some (b, fun k => if k == key then some b else answers k)
 
-noncomputable def distinguish (choose observe : Cost.PPT) (produce : Producer) : Game :=
-  fun security tape =>
-    let (first, second) := tape.split
-    let (oracle, chooserCoins) := first.split
-    let (producerCoins, observerCoins) := second.split
-    let (msg, h) := choose.eval .readOnly (bits security) chooserCoins { tape := oracle }
-    match decode (Run × ByteArray) msg with
-    | none => false
-    | some (run, saved) =>
-      match produce security run producerCoins h with
-      | (none, _) => false
-      | (some receiptBits, h') =>
-        (observe.eval .readOnly (bits (security, run.input, saved) ++ receiptBits)
-          observerCoins h').1 == some [true]
+noncomputable def distinguish {m : Type → Type} [Monad m] [MonadLiftT Option m]
+    (A : Cost.PPT) (n : Nat) (coins : Coins) (ask : Query m)
+    (produce : Run → Coins → m Bits) : m Bool :=
+  let bound := (n + 2) ^ A.degree
+  let rec play : Nat → Bits → m Bool
+    | 0, _ => liftM none
+    | t + 1, input => do
+      let (playerCoins, proofCoins) :=
+        Coins.split (fun i => coins (i * bound + t))
+      match ← A.machine.eval (fun key _ => ask key none)
+          bound input playerCoins with
+      | [guess] => return guess
+      | request =>
+        (guard (request.length ≤ bound) : Option Unit)
+        let (run, saved) ← decode (Run × ByteArray) (some request)
+        play t (bits saved ++ (← produce run proofCoins))
+  play bound (bits n)
 
-/--
-The programmable random oracle model is used. See,
+noncomputable def real (P : Oracle → System) (A : Cost.PPT) : Game :=
+  Game.withOracle fun H n coins =>
+    (distinguish A n coins H.read fun run r =>
+      bits <$> (P H).prove n run.input run.stdin r) == some true
 
-[1] Chiesa and Orrù, “A Fiat–Shamir Transformation From Duplex Sponges”
-    (2025), Definition 7.4. https://eprint.iacr.org/2025/536
+noncomputable def ideal (S : Simulator) (A : Cost.PPT) : Game :=
+  Game.withOracle fun H n coins =>
+    (distinguish A n coins H.answer fun run r =>
+      (bits run.output ++ ·) <$> S.eval H.answer
+        (bits (n, run.input, run.output, run.input.steps)) r).run'
+          (fun _ => none) == some true
 
-[2] Ganesh et al., “Fiat-Shamir Bulletproofs are Non-Malleable (in the
-    Random Oracle Model)” (2023), §2.6. https://eprint.iacr.org/2023/147
+def ZeroKnowledge (P : Oracle → System) : Prop :=
+  ∃ S : Simulator, ∀ A : Cost.PPT, Close (real P A) (ideal S A)
 
-[3] Bernhard, Fischlin, and Warinschi, “Adaptive proofs of knowledge in the
-    random oracle model” (2016), Definition 2. https://doi.org/10.1049/iet-ifs.2015.0506
--/
-def ZeroKnowledge (P : System) : Prop :=
-  ∃ simulator : Simulator, ∀ choose observe : Cost.PPT,
-    Close (distinguish choose observe (real P))
-          (distinguish choose observe (ideal simulator))
-
-/-! ### Secure implementations -/
-
-structure Secure (P : System) : Prop where
+structure Secure (P : Oracle → System) : Prop where
   efficient : Efficient P
-  complete : Complete P
+  complete : ∀ H, Complete (P H)
   sound : Sound P
   zeroKnowledge : ZeroKnowledge P
 
-abbrev Impl := { P : System // Secure P }
+abbrev Impl := { P : Oracle → System // Secure P }
 
 end Uxn.ZK

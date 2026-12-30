@@ -59,14 +59,4 @@ theorem collision_score {t : History} {n : Nat} (positive : 0 < n) (limit : Nat)
   · exact h.score.symm.le.trans ((comparisons limit n).paid a)
   · exact h.symm.score.symm.le.trans ((comparisons limit n).paid b)
 
-/-- Any Boolean event entailing a collision in the final history of
-a read-only interaction has probability at most Q² / 2^n. -/
-theorem collision_bound {f : Read Bool} {Q n m : Nat} (path : Reads Q f)
-    (positive : 0 < n) (room : Q ≤ m)
-    (evidence : ∀ r, (f {tape := r}).1 = true → Collision n (f {tape := r}).2.table) :
-    Game.wins m (fun r => (f {tape := r}).1) * 2^n ≤ 2^m * Q^2 := by
-  have bound := (comparisons Q n).risk.bound path [] m (2^n) (by simp) room
-    (fun r h => collision_score positive Q (evidence r h))
-  rwa [Risk.empty,Nat.zero_add,← Nat.pow_two] at bound
-
 end Uxn.ZK.Proof.RO.Block

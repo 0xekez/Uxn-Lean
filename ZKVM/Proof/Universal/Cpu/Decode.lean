@@ -72,15 +72,6 @@ theorem correct [Field R] (b : Byte) (w : Columns R) :
     rw [primary_honest]
     exact ⟨⟨⟨b,rfl⟩,rfl⟩,rfl⟩
 
-theorem extract [Field R] (a : Lane R 8) (w : Columns R) :
-    Vanish (residuals a w) ↔ ∃ b, a = bits R b ∧ w = honest R b := by
-  constructor
-  · intro h
-    obtain ⟨b,rfl⟩ := (bitChecks_correct a).mp (vanish_append.mp (vanish_append.mp h).1).1
-    exact ⟨b,rfl,(correct b w).mp h⟩
-  · rintro ⟨b,rfl,rfl⟩
-    exact (correct b _).mpr rfl
-
 def Columns.Bounded [CommRing R] (d : Nat) (w : Columns R[X]) :=
   Tree.Bounded d w.opcode ∧ Tree.Bounded d w.escape
 

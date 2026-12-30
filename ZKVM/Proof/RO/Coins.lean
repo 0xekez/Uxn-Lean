@@ -1,4 +1,5 @@
 import ZKVM.Properties
+import ZKVM.Proof.History
 
 /-!
 Read-only access to the specification's lazy random oracle. A read may

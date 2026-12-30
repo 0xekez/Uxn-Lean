@@ -9,12 +9,6 @@ theorem size (r : Register A) (x : I → A) :
     Poly e.scale (fun i => (r.put (x i)).length) :=
   (Poly.const r.width).mono fun _ => r.short _
 
-theorem extend (r : Register A) (p : Params e u)
-    (a : Stream.Produces e (fun i => r.put (x i))) :
-    ∃ v, Params e v ∧ Access u v id ∧ Fixed v x := by
-  obtain ⟨v,q,l,h⟩ := p.extend a (r.size x)
-  exact ⟨v,q,l,Fixed.get r h⟩
-
 theorem compute (r : Register A) (a : Stream.Produces e (fun i => r.put (x i)))
     (f : A → Bits) : Stream.Produces e (fun i => f (x i)) :=
   a.localize (r.size x) ((Fixed.get r (Computes.data _)).compute f)

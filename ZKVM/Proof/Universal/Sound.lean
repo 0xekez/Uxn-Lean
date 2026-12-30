@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Challenges
-import ZKVM.Proof.Protocol.Dispatch
 
 /-! From authenticated openings to the application claim. The only
 application argument is the first-round binding theorem. All subsequent
@@ -62,10 +61,6 @@ theorem sound (bind : v.Binding goal) {xs : Fri.Entries} {as : List Answer}
     intro i hit
     rw [← eq]
     exact (pass i hit).2
-
-theorem rejects (bind : v.Binding goal) (no : ¬ goal) :
-    Rejects (v.plan.rule (v.prior bind)) v.plan.test :=
-  fun _ _ safe valid => Bool.eq_false_iff.mpr fun yes => no (v.sound bind safe valid yes)
 
 end Circuit
 end Uxn.ZK.Proof.Universal

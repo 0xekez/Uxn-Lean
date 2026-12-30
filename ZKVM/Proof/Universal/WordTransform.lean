@@ -1,4 +1,3 @@
-import ZKVM.Proof.Proximity.WordMul
 import ZKVM.Proof.Universal.Normalized
 
 /-! Keep intermediate coefficients in unboxed machine words. The input and

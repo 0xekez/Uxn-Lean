@@ -1,7 +1,6 @@
 import ZKVM.Proof.Universal.GateMachine.Memory
 import ZKVM.Proof.Universal.Relay.Checked
 import ZKVM.Proof.Universal.Relay.Produce
-import ZKVM.Proof.Universal.GateMachine.Physical
 import ZKVM.Proof.Universal.GateMachine.Lift
 
 /-! The six sets of residuals are evaluated in their exact order.

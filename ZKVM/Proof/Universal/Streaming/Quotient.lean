@@ -1,4 +1,3 @@
-import ZKVM.Proof.Universal.WordFold
 import ZKVM.Proof.Universal.Streaming.Coefficients
 
 /-! Score all shifts on a single coset before moving to the next one.

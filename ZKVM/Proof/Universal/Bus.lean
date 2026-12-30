@@ -1,5 +1,4 @@
 import ZKVM.Interpreter.Events
-import ZKVM.ZK
 
 /-! One address space for instruction fetches, stack traffic and host I/O.
 A write consumes the previous byte, including when a stack wraps around.
@@ -66,10 +65,6 @@ def bind (p : Bus α) (k : α → Bus β) : Bus β :=
   | .read a f => .read a (fun b => (f b).bind k)
   | .write a b q => .write a b (q.bind k)
 
-instance : Monad Bus where
-  pure := .done
-  bind := bind
-
 def run : Bus α → Store → α × Store
   | .done x, m => (x,m)
   | .read a f, m => (f (m a)).run m
@@ -113,8 +108,5 @@ abbrev Cpu := Regs → Bus Retire
 
 def CpuLaw (step : Cpu) : Prop :=
   ∀ f : Interpreter.Frame, (step (regs f)).run (store f) = observe f.tick
-
-def AccessBound (step : Cpu) (limit : Nat) : Prop :=
-  ∀ (r : Regs) (m : Store), ((step r).record m).length ≤ limit
 
 end Uxn.ZK.Proof.Universal

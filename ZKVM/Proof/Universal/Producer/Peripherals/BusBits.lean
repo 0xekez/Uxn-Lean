@@ -1,7 +1,6 @@
 import ZKVM.Proof.Universal.Producer.Peripherals.Scan
 import ZKVM.Proof.Universal.Cpu.Exact
 import ZKVM.Proof.FixedMachine.Codes
-import ZKVM.Proof.SignalMachine.Pad
 
 /-! The interpreter's bus fields have a fixed width. Only the timestamp
 depends on the size of the trace. The stream uses the CPU's 34 slot bits

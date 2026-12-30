@@ -1,6 +1,5 @@
 import ZKVM.Proof.Executable.Header
 import ZKVM.Proof.Executable.Deadline
-import ZKVM.Proof.SourceMachine.Verifier
 
 /-! All prover inputs, including those which do not define a Run. -/
 namespace Uxn.ZK.Proof.Executable

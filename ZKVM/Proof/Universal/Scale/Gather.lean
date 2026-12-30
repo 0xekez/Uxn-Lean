@@ -1,4 +1,3 @@
-import ZKVM.Proof.Universal.Wide.Transform
 import ZKVM.Proof.Universal.Streaming.Opening
 
 /-! Compute all openings of one column together. Unpack its two trees
@@ -67,28 +66,5 @@ private def machine (c h : Nat) := gather ((Proximity.required c 0 (h+1+1)-1).lo
     (image : Image ((Proximity.required c 0 (h+1+1)-1).log2+1) (Constraint.dim 0 (h+1))) :
     Vector (Scalar c h) indices.size :=
   Vector.ofFn fun i => image.atIndex (select indices[i.val]) (localIndex indices[i.val])
-
-@[noinline] private def allAt (indices : Array (Point h)) :
-    Vector (Vector (Scalar c h) indices.size) k :=
-  Stripe.generate fun j =>
-    retain c h indices ((machine c h).run p x[j.val].1 x[j.val].2)
-
-private theorem allAt_get (indices : Array (Point h)) (i : Fin indices.size) (j : Fin k) :
-    (allAt p x indices)[j.val][i.val] = board (dense p x) j indices[i.val] := by
-  simp only [allAt,retain,Stripe.generate_eq,Vector.getElem_ofFn,board,dense,Table.get_build,transform]
-  erw [Vector.getElem_ofFn]
-  exact (machine c h).exactAt p x[j.val].1 x[j.val].2 (select indices[i.val]) (localIndex indices[i.val])
-
-def openings (requests : List Address) (position : Nat) : List (Opening p x) :=
-  if (Proximity.required c 0 (h+1+1)-1).log2+1 = 9 then
-    let indices := (requests.filterMap fun a =>
-      if a.position = position then some (resize (h+4) a.index) else none).toArray
-    let rows := allAt p x indices
-    List.ofFn fun i : Fin indices.size =>
-      ⟨indices[i.val],Vector.ofFn fun j => rows[j.val][i.val],by
-        intro j
-        rw [Vector.getElem_ofFn]
-        exact allAt_get p x indices i j⟩
-  else openRows p x requests position
 
 end Uxn.ZK.Proof.Universal.Transform.WideColumn

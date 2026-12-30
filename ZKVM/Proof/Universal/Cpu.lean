@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Cpu.Device
-import ZKVM.Proof.Universal.Cpu.Bound
 
 /-! The free byte program refines a complete instruction of the closed host.
 Mode splits are on the three static flags, leaving RAM, device registers,

@@ -1,6 +1,5 @@
 import ZKVM.Proof.Universal.PublicData.Arguments
 import ZKVM.Proof.Universal.PublicData.Width
-import ZKVM.Proof.TreeMachine.Open
 
 /-! Compute the exact dimensions on a short tape with separate
 streaming passes over the ROM and the retained argument cells. -/

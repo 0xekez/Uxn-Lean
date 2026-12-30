@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Arms
-import ZKVM.Proof.Universal.Cpu.Exact
 
 namespace Uxn.ZK.Proof.Universal.Controller
 open Cpu Cpu.Air Cpu.PageUnit Cpu.SlotRouter AdjacentAir

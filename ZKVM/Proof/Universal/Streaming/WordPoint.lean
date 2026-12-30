@@ -1,4 +1,3 @@
-import ZKVM.Proof.Proximity.WordMul
 import ZKVM.Proof.Universal.Streaming.PointPlan
 
 /-! Evaluate one point in word registers when the selected tower has

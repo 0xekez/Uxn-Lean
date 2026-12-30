@@ -67,11 +67,6 @@ theorem result_honest (f : Binary) (k : Kind) (a b : Word) :
     simp only [result,honest,Kind.apply,flag_ge,gt_iff_lt]
     split <;> simp [flag_zero,flag_one]
 
-theorem extract (f : Binary) (k : Kind) (a b : Word) (w : Columns f.K)
-    (h : Vanish (residuals (liftBit k.divide) (bits f.K a) (bits f.K b) w)) :
-    result (bits f.K a) (bits f.K b) w k = bits f.K (k.apply a b) := by
-  rw [(correct f _ _ _ _).mp h,result_honest]
-
 /-- Ordinary ALU instructions compiled to the same operand order used
 by the adder, divider and barrel shifter. -/
 def operation (k : Kind) (m : Mode) (r : Regs) : Code :=

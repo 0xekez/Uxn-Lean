@@ -132,15 +132,6 @@ including when the layout is built with an insufficient height. -/
 def prepare (c h : Nat) (xs : Array Access) : Cache c h :=
   if xs.size ≤ 2^h then cache c h xs else ∅
 
-theorem cache_hit {x : PublicInput} (height : bootClockBits x ≤ h)
-    (s : Scalar c h) (hit : QuotientPoint s) :
-    (prepare c h (boot x).toArray)[key s]? =
-      some (Vector.ofFn (interpolate c h (boot x).toArray s)) := by
-  have size : (boot x).toArray.size ≤ 2^h := by
-    rw [List.size_toArray]
-    exact (boot_fits height).trans (Nat.sub_le ..)
-  rw [prepare,if_pos size,cache_at _ size,if_pos hit]
-
 def fetch (xs : Array Access) (m : Cache c h) (t : Scalar c h) : Word c h :=
   match m[key t]? with
   | some w => w

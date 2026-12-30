@@ -63,12 +63,6 @@ theorem draw_eq (alpha z : Scalar c h) (d : Bits) :
 def first (x : Storage c h (k+l)) (j : Fin k) := board x (Fin.castAdd l j)
 def second (x : Storage c h (k+l)) (j : Fin l) := board x (Fin.natAdd k j)
 
-theorem first_eq (alpha z : Scalar c h) (d : Bits) :
-    base k l (simulated v alpha z d r) = first (blanks r) := rfl
-
-theorem second_eq (alpha z : Scalar c h) (d : Bits) :
-    aux k l (simulated v alpha z d r) = second (blanks r) := rfl
-
 def final (salt : Point h → Bits) (b a : Layer) (d : Bits) (x : View c h (k+l) s) : RO.Read Transcript := do
   let q ← program n [a,b]
     (Circuit.draft 2 (mixExtra n c h (k+l) s) [] (Circuit.pack x.columns x.mask) salt) d

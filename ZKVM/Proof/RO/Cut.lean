@@ -29,14 +29,4 @@ theorem first_cut (seen : s ∈ frames g) : Cut s (Replies.before s g) g := by
     · next old => exact (ih old).extend (List.suffix_cons _ _)
     · next new => exact ⟨k,b,((List.mem_cons.mp seen).resolve_right new).symm,⟨[],rfl⟩⟩
 
-theorem Trials.registered_mono {α : Type} {start : History → Bits → List α}
-    (old : t <:+ g) : Trials.registered start t ⊆ Trials.registered start g := by
-  obtain ⟨xs,rfl⟩ := old
-  induction xs with
-  | nil => exact fun _ hit => hit
-  | cons p xs ih =>
-    obtain ⟨k,b⟩ := p
-    rw [List.cons_append,Trials.registered]
-    exact fun _ hit => List.mem_append_right _ (ih hit)
-
 end Uxn.ZK.Proof.RO

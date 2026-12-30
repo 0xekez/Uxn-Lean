@@ -50,8 +50,5 @@ theorem seq (c : Calls e mode g x h) (d : Calls ⟨e.toClock,x,c.fits⟩ mode h 
   obtain ⟨p,t,clock,run⟩ := c
   exact ⟨p.seq q,_,clock.add bound,fun i => (run i).seq (work i)⟩
 
-theorem thenDo (c : Calls e mode g x h) (d : Produces ⟨e.toClock,x,c.fits⟩ y) :
-    Calls e mode g y h := c.seq (pure d mode h)
-
 end Calls
 end Uxn.ZK.Proof.Stream

@@ -18,9 +18,6 @@ def hostRows (c h : Nat) (x : PublicInput) (ts : Nat → Frame) :=
 def rows (c h : Nat) (x : PublicInput) (ts : Nat → Frame) : Matrix c h (Grid.width x) :=
   Grid.matrix (processorRows c h x ts) (hostRows c h x ts)
 
-def table (c h : Nat) (x : PublicInput) (rs : List Sample) :=
-  rows c h x (fun i => (Film x rs)[i]?)
-
 def sourceAt (c h : Nat) (x : PublicInput) (ts : Nat → Frame) :
     Peripherals.Source c h (Grid.width x) :=
   ⟨rows c h x ts,

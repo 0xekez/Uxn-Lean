@@ -38,11 +38,6 @@ structure Small [CommRing R] (d : Nat) (w : Columns R[X]) : Prop where
   weighted : ∀ i, Bounded d (w.weighted i)
   otherCarry : ∀ i, Bounded d (w.otherCarry i)
 
-theorem layout_map (g : R → S) (p : Lane R 272) : layout (g ∘ p) = (layout p).map g := rfl
-
-theorem layout_small [CommRing R] {p : Lane R[X] 272} (h : Bounded d p) : Small d (layout p) :=
-  ⟨fun _ => h _,fun _ _ => h _,fun _ _ => h _,fun _ _ => h _⟩
-
 section
 variable [CommRing R] {r : Registers R[X]} {w : Columns R[X]}
 

@@ -1,3 +1,4 @@
+import ZKVM.Proof.Proximity.Pick
 import ZKVM.Proof.Universal.Fri.Test
 
 /-!
@@ -9,6 +10,15 @@ namespace Uxn.ZK.Proof.Universal.Fri
 open Proximity Protocol
 
 variable {f : Binary} {n p h : Nat}
+
+def Sized (ls : List Layer) (qs : List Address) :=
+  ∀ a ∈ qs, ∃ l, ls[a.position]? = some l ∧ l.height = a.height
+
+theorem delivered {qs : List Address} {ls : List Layer} (sized : Sized ls qs) :
+    Covered (openings (answers ls qs)) qs := by
+  intro a mem
+  obtain ⟨l,found,depth⟩ := sized a mem
+  exact Proximity.delivered mem found depth
 
 def entries (ls : List Layer) := ls.map entry
 

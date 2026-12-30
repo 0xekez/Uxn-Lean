@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Checker.Dispatch
-import ZKVM.Proof.Universal.WireLaw
 
 /-!
 Split packet availability from value computations. The same lookup

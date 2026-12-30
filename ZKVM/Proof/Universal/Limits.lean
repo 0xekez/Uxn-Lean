@@ -1,5 +1,7 @@
+import ZKVM.Proof.Compute.Bound
 import ZKVM.Proof.Universal.ArgumentOrder
 import ZKVM.Proof.Universal.Parameters
+import ZKVM.Proof.Universal.Wire
 
 /-! Size one grid for CPU, memory, writes and the public argument
 lookup. The actual number of argument cells, not a square grid, sets
@@ -67,16 +69,6 @@ theorem cap_poly {k d : Size.Quantity} (pk : Size.Poly k) (pd : Size.Poly d) :
   apply ((capacity_poly small pk pd).sup ((Size.Poly.const 10).add Size.Poly.base)).mono
   intro n x _
   dsimp only [cap,width,capacity,Logic.Processor.size]
-  omega
-
-theorem losses {n h k d c : Nat} (ok : need n h k d ≤ (FieldAt c h).width) :
-    2^h + 2^h + 2^h ≤ 2^(2*n + scalarExtra n c h) := by
-  have le : h+2 ≤ 2*n + scalarExtra n c h := by
-    unfold need at ok
-    unfold scalarExtra
-    omega
-  refine le_trans ?_ (Nat.pow_le_pow_right (by decide : 0 < 2) le)
-  rw [pow_add]
   omega
 
 end Uxn.ZK.Proof.Universal.Limits

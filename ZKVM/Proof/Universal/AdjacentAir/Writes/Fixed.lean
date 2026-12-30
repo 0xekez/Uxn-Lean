@@ -50,21 +50,4 @@ theorem fixed (events : Port (Scalar c h) k 10) (m : Matrix c h k) (ys : List Ho
     exact safe alpha out scan aux valid
   · exact ⟨∅,by simp,fun _ _ _ _ _ xs typed _ => (found ⟨xs,typed⟩).elim⟩
 
-def retirement (K : Type) [Field K] (r : Cpu.Retirement (Fin k)) : Port K k 10 :=
-  Port.pick (fromCpu r)
-
-theorem retirement_eq (K : Type) [Field K] (r : Cpu.Retirement (Fin k))
-    (row : Lane K k) : (retirement K r).run row = fromCpu (r.map row) := by
-  funext i
-  cases i using Fin.cases with
-  | zero => simp [retirement,Port.pick,fromCpu,Cpu.Retirement.map]
-  | succ i =>
-    cases i using Fin.cases <;> simp [retirement,Port.pick,fromCpu,Cpu.Retirement.map]
-
-theorem retirement_typed (K : Type) [Field K] (r : Cpu.Retirement (Fin k)) (row : Lane K k)
-    (t : Retire) (w : Option Host.Write) (cpu : r.map row = Cpu.Retirement.encode K t)
-    (one : t.writes = w.toList) : Typed ((retirement K r).run row) w := by
-  rw [retirement_eq,cpu]
-  exact fromCpu_typed K t w one
-
 end Uxn.ZK.Proof.Universal.AdjacentAir.Writes

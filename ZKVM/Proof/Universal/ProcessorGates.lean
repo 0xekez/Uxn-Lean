@@ -8,7 +8,6 @@ open Slots
 variable {I : Type} {u : Env I} {c h : I → Nat} {k l m : Nat}
     {j : (i : I) → Fin (h i+1)} {t : (i : I) → Scalar (c i) (h i)}
 
-
 open Cpu Cpu.Air Cpu.Repeated Cpu.SlotRouter
 variable (p : Site u c h j t)
 include p

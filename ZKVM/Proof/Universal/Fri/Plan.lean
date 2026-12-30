@@ -1,5 +1,5 @@
 import ZKVM.Proof.Universal.FriSupport
-import ZKVM.Proof.Proximity.Pick
+import ZKVM.Proof.Proximity.Queries
 
 /-!
 One scalar FRI tower with a degree-zero terminal. There are p commitments

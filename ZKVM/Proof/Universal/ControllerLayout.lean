@@ -66,14 +66,6 @@ def map (g : R → S) (w : HostCols R d) : HostCols S d :=
 theorem map_layout (g : R → S) (p : Lane R (width d)) :
     (layout p).map g = layout (g ∘ p) := rfl
 
-theorem layout_map (g : R → S) (s : HostCols R d) :
-    layout.symm (s.map g) = g ∘ layout.symm s := by
-  apply layout.injective
-  rw [Equiv.apply_symm_apply,← map_layout,Equiv.apply_symm_apply]
-
-theorem map_map {T : Type} (g : R → S) (f : S → T) (w : HostCols R d) :
-    (w.map g).map f = w.map (f ∘ g) := rfl
-
 def increment [Zero R] [One R] [Add R] (a carry : Lane R d) : Lane R d :=
   fun i => a i + (bits R (1 : BitVec d) i + Scan.before 0 carry i)
 

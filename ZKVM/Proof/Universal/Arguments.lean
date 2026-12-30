@@ -51,7 +51,4 @@ theorem bounds (m : p ∈ table x) : p.index < x.steps ∧ p.offset < x.steps :=
   ⟨lt_of_lt_of_le (mem_iff.mp m).1 (min_le_left ..),
     lt_of_lt_of_le (mem_iff.mp m).2.1 (min_le_left ..)⟩
 
-theorem lookup_of_mem (m : p ∈ table x) :
-    p.cell = Console.lookup x.args p.index p.offset := (mem_iff.mp m).2.2
-
 end Uxn.ZK.Proof.Universal.Arguments

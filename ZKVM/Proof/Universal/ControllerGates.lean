@@ -58,23 +58,4 @@ theorem complete (ok : Vanish ((typed f.K d en s a b).tests empty exit out arm))
     rw [armIndex_eq,ctx]
     exact ok
 
-theorem block_sound (w : HostCols (Fin k) d) (cpu : Row (Fin k)) (ctrl : Signals (Fin k))
-    {n : Nat} {x : f.K} {r : Lane f.K k} (he : (w.map r).enabled = liftBit en)
-    (hs : (w.map r).now = Link.encode f.K d s)
-    (ha : cpu.map r = Row.encode f.K a.regs a.accesses a.retire) (hc : ctrl.map r = a.signals f.K)
-    (ok : Vanish ((block w cpu ctrl empty exit n).run x r)) :
-    ∃ (b : Console.Cell) (arm : Arm), (w.map r).payload = bits f.K b.value.toBitVec ∧
-      (w.map r).final = liftBit b.final ∧
-      Vanish ((typed f.K d en s a b).tests empty exit (w.map r).out arm) :=
-  sound f he hs ha hc ((block_iff w cpu ctrl empty exit n x r).mp ok)
-
-theorem block_complete (w : HostCols (Fin k) d) (cpu : Row (Fin k)) (ctrl : Signals (Fin k))
-    (n : Nat) (x : f.K) {r : Lane f.K k}
-    (hw : w.map r = honest f d en s a b out arm)
-    (ha : cpu.map r = Row.encode f.K a.regs a.accesses a.retire) (hc : ctrl.map r = a.signals f.K)
-    (ok : Vanish ((typed f.K d en s a b).tests empty exit out arm)) :
-    Vanish ((block w cpu ctrl empty exit n).run x r) := by
-  rw [block_iff,hw,ha,hc]
-  exact complete f ok
-
 end Uxn.ZK.Proof.Universal.Controller.HostCols

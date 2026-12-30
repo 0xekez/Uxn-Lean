@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Privacy.Salt
-import ZKVM.Proof.Uniform.Rare
 import ZKVM.Proof.Uniform.Tags
 
 /-!

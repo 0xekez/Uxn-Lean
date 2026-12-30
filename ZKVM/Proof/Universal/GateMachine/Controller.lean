@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.GateMachine.ControllerPorts
-import ZKVM.Proof.Universal.GateMachine.Layout
 
 /-! Evaluate the host clock, reset and final state pins, and the
 cross-row link at a verifier opening or a prover evaluation point. -/

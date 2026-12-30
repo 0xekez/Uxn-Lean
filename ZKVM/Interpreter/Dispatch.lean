@@ -97,14 +97,13 @@ private def specialized (i : Instruction) (s : State) : { v : Step // v = run i 
 
 -- Cache the decoding of all 256 bytes. Fetch still reads RAM at each
 -- instruction, so this also handles self-modifying programs.
-private opaque decoder :
-    { table : Vector Instruction 256 // table = Vector.ofFn fun i => Instruction.ofByte (BitVec.ofFin i) } :=
-  ⟨_, rfl⟩
+@[noinline] private def decoder : Vector Instruction 256 :=
+  Vector.ofFn fun i => Instruction.ofByte (BitVec.ofFin i)
 
-private def decode (b : Byte) := decoder.val[b.toNat]'b.isLt
+private def decode (b : Byte) := decoder[b.toNat]'b.isLt
 
 private theorem decode_eq (b : Byte) : decode b = Instruction.ofByte b := by
-  simp [decode, decoder.property]
+  simp [decode, decoder]
 
 end Specialize
 
@@ -116,5 +115,8 @@ theorem fastStep_eq : fastStep = Uxn.step :=
   funext fun s => by
     rw [fastStep, Specialize.decode_eq]
     exact (Specialize.specialized _ s).property.trans (Specialize.run_eq s)
+
+-- Simplify with fastStep_eq without expanding the 256 opcode cases.
+attribute [irreducible] fastStep
 
 end Uxn.ZK.Interpreter

@@ -79,12 +79,4 @@ theorem complete (ok : v.Honest height y rs s) (rom : x.rom.size ≤ 0xff00)
   exact ok.assemble rom fits z _ _ (Memory.linked c h x rs)
     (Memory.complete height fits rom consistent z) linked args
 
-theorem honest (a : Run) {v : Core c h k a.input} {height : bootClockBits a.input ≤ h}
-    (ok : v.Honest height a.output (trace cpu a.input a.stdin).rows s)
-    (cells : (Arguments.table a.input).length ≤ 2^h) (z : Scalar c h) :
-    let t := witness a.input (trace cpu a.input a.stdin).rows s
-    (layout v a.output z).Valid (Fin.append t.before (t.after z)) := by
-  obtain ⟨rom,_,chain,perm⟩ := execution.honest a
-  exact complete ok rom cells (Padding.trace_fits _ _) (sort_correct.2.2 _ _ _ perm chain) z
-
 end Uxn.ZK.Proof.Universal.AdjacentAir.Peripherals

@@ -1,6 +1,4 @@
 import ZKVM.Proof.Universal.GateMachine.Physical
-import ZKVM.Proof.Universal.Relay.Read
-import ZKVM.Proof.Universal.Relay.Bundle
 import ZKVM.Proof.Universal.Relay.Machine
 
 /-! Compute the old zero-shift checks, the six Horner pins, and the

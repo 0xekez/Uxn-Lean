@@ -72,34 +72,6 @@ theorem carry_point (c : Nat) (n : Fin (2^h)) (i : Fin h) :
   rw [carry,selector_point]
   simp only [match_iff]
 
-theorem first_iff (c : Nat) (residual : Row h → Scalar c h) :
-    (∀ a, first c h ((grid c (slots h)).privatePoint a) * residual a = 0) ↔
-      residual (row h (start h)) = 0 := by
-  constructor
-  · intro ok
-    simpa [first_point] using ok (row h (start h))
-  · intro ok a
-    obtain ⟨n,rfl⟩ := (order h).surjective a
-    change first c h ((grid c (slots h)).privatePoint (row h n)) * residual (row h n) = 0
-    rw [first_point]
-    split
-    · subst n; rw [ok,mul_zero]
-    · rw [zero_mul]
-
-theorem last_iff (c : Nat) (residual : Row h → Scalar c h) :
-    (∀ a, last c h ((grid c (slots h)).privatePoint a) * residual a = 0) ↔
-      residual (row h (stop h)) = 0 := by
-  constructor
-  · intro ok
-    simpa [last_point] using ok (row h (stop h))
-  · intro ok a
-    obtain ⟨n,rfl⟩ := (order h).surjective a
-    change last c h ((grid c (slots h)).privatePoint (row h n)) * residual (row h n) = 0
-    rw [last_point]
-    split
-    · subst n; rw [ok,mul_zero]
-    · rw [zero_mul]
-
 theorem gated_iff (c : Nat) (residual : Row h → Row h → Scalar c h) :
     (∀ (i : Fin h) a, carry c i ((grid c (slots h)).privatePoint a) *
       residual a ((grid c (slots h)).source i.succ a) = 0) ↔

@@ -19,18 +19,4 @@ theorem spare (n b h : Nat) : h+(b+3) < (field n b h).width :=
 def initial (n b h : Nat) : Cube (field n b h) (h+(b+3)) :=
   Cube.initial (spare n b h).le
 
-def scale (h : Nat) := (h-1).log2+1
-
-theorem scale_covers (h : Nat) : h ≤ 2^scale h := by
-  have := Nat.lt_log2_self (n := h-1)
-  unfold scale
-  omega
-
-theorem scale_le (h : Nat) : 2^scale h ≤ 2*(h+1) := by
-  rw [scale,Nat.pow_succ']
-  apply Nat.mul_le_mul_left
-  by_cases eq : h-1 = 0
-  · rw [eq]; simp
-  · exact (Nat.log2_self_le eq).trans (by omega)
-
 end Uxn.ZK.Proof.Proximity

@@ -1,4 +1,5 @@
-import ZKVM.Proof.Protocol.Transfer
+import ZKVM.Proof.Protocol.Clock
+import ZKVM.Proof.Protocol.Verify
 
 /-!
 The oldest commitment is fixed before any of the challenges. An

@@ -1,5 +1,6 @@
 import ZKVM.Proof.Serial.Transcript
 import ZKVM.Proof.Logic.Codec
+import ZKVM.Proof.Protocol.Dispatch
 
 /-! Pack the prefix code into bytes in least significant bit order.
 Re-encoding checks the entire byte string, including padding bits. -/

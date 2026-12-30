@@ -1,6 +1,5 @@
 import ZKVM.Proof.Universal.AdjacentAir.ArgumentSlots.Pack
 import ZKVM.Proof.Universal.AdjacentAir.Path
-import ZKVM.Proof.Universal.BatchRule
 
 /-! A field-valued base column and the before/after product columns
 suffice. The final equality uses only the true public argument packets

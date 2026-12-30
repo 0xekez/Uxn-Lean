@@ -16,15 +16,6 @@ theorem Carries.seq (a : p.Carries x n y) (b : q.Carries y m z) :
     (p.seq q).Carries x (n+m) z :=
   fun i k w => (a i k w).seq (b i k w)
 
-theorem Carries.append (a : p.Carries x n y) (s : Bits) :
-    p.Carries (x ++ s) n (y ++ s) := by
-  intro i k w
-  rw [List.append_assoc,List.append_assoc]
-  exact a _ _ _
-
-theorem Carries.cast (a : p.Carries x n y) {t : Nat} (eq : n = t) :
-    p.Carries x t y := eq ▸ a
-
 def constant (y : Bits) := erase.seq (push (frame y))
 
 theorem constant_cost (x y : Bits) :

@@ -1,6 +1,5 @@
 import ZKVM.Proof.Universal.Interleave
 import ZKVM.Proof.Universal.FriSupport
-import ZKVM.Proof.Proximity.Bits
 
 /-! Interleaving at the bit-oracle interface. Every weight is an
 independent full-width field element. The challenge is drawn after the

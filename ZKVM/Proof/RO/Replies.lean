@@ -79,16 +79,5 @@ private theorem score {a : Replies} {n Q : Nat} {t : History}
   change 2^n * 2^Q ≤ 2^(Q-a.extra s) * (predicts s v).value (n+a.extra s) t
   rw [seen.score,← Nat.pow_add,← Nat.pow_add,show Q-a.extra s+(n+a.extra s) = n+Q by omega]
 
-theorem bound (a : Replies) (play : Interaction) {Q n m : Nat} (reads : ∀ c, Reads Q (play c))
-    (pos : 0 < n) (room : Q ≤ (m+1)/2)
-    (hit : ∀ c r, (play c {tape := r}).1 = true → a.Hit n (play c {tape := r}).2.table) :
-    Game.wins m play.outcome * 2^n ≤ 2^m * Q := by
-  apply Nat.le_of_mul_le_mul_right _ (Nat.two_pow_pos Q)
-  rw [Nat.mul_assoc,Nat.mul_assoc]
-  refine play.bound m _ reads (a.trials Q n).risk ?_ room
-  intro c r win
-  have len := (reads c).length {tape := r}
-  exact score pos (by simpa using len) (hit c r win)
-
 end Replies
 end Uxn.ZK.Proof.RO

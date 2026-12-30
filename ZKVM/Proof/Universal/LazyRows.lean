@@ -59,7 +59,6 @@ private theorem group_eq (n : Nat) (a : Frame) :
   simp only [group,delayed,request,unpacked]
   cases s.groups[(n,a)]? <;> rfl
 
-
 private def tree (n id : Nat) :
     (h : Nat) → (Merkle.Index h → Deferred) → Run (Merkle.Tree h)
   | 0, rows => do

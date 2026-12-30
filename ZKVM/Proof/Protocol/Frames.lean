@@ -1,3 +1,4 @@
+import ZKVM.Proof.Protocol.Interactive
 import ZKVM.Proof.RO.Guard
 
 /-!
@@ -10,22 +11,6 @@ namespace Uxn.ZK.Proof.Protocol
 open Code (bits)
 open RO
 open private length_delimited from ZKVM.Properties.Encoding
-
-structure Commit where
-  data : Bits
-  root : Bits
-  extra : Nat
-  deriving Inhabited
-
-def Commit.width (c : Commit) (n : Nat) := n + (2*n + c.extra)
-
-theorem Commit.wide (c : Commit) (n : Nat) : 3*n ≤ c.width n := by unfold width; omega
-
-structure Message where
-  commit : Commit
-  reply : Bits
-
-abbrev Prefix := List Message
 
 def sized (s : Bits) := bits s.length ++ s
 

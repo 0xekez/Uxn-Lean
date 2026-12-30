@@ -1,4 +1,5 @@
-import ZKVM.Proof.Universal.Family
+import ZKVM.Proof.Size.Polynomial
+import ZKVM.Proof.Universal.Indexed
 import ZKVM.Proof.Universal.Boot
 import ZKVM.Proof.Universal.AdjacentAir.Core
 

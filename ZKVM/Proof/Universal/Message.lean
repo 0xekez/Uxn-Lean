@@ -1,3 +1,4 @@
+import ZKVM.Proof.Protocol.Dispatch
 import ZKVM.Proof.Universal.Sound
 import ZKVM.Proof.Universal.Fri.Prover
 

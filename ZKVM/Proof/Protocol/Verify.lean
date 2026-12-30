@@ -12,8 +12,6 @@ structure Transcript where
   commits : List Commit
   packets : List Packet
 
-abbrev Test := Prefix → List Answer → Bool
-
 def checkAll (n : Nat) (cs : List Commit) : List Packet → Read Bool
   | [] => pure true
   | p::ps => do
@@ -48,11 +46,6 @@ theorem checkAll_known (ok : (checkAll n cs ps a).1 = true) :
     rcases List.mem_cons.mp mem with rfl|tail
     · exact (Packet.known first).extend (((checkAll_reads n cs ps).stable b.2).1)
     · exact ih rest q tail
-
-/-- What the interactive proof must establish on an invalid statement. -/
-def Rejects (r : Rule n) (test : Test) :=
-  ∀ xs ys, r.safe xs → (∀ a ∈ ys, Answer.Valid xs a) →
-    test (xs.map Entry.message) ys = false
 
 /-- The very same verifier, retaining its public transcript for the
 statement of an event about the tables used in this run. -/

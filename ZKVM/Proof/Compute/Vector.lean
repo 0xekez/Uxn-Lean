@@ -37,10 +37,4 @@ theorem Computes.lookup {v : (i : I) → Fin (n i) → Bool}
     (b : Count e (fun i => (j i).val)) : Bit e (fun i => v i (j i)) :=
   (a.index b (by simp)).congr fun _ => by simp
 
-theorem Count.replicate {b : I → Bool} (a : Count e n) (flag : Bit e b) :
-    Computes e (fun i => List.replicate (n i) (b i)) := by
-  refine tabulate (by simpa using a) ?_
-  intro J d f t access idx lt
-  exact (Computes.pull (f := f) flag access).congr fun _ => by simp
-
 end Uxn.ZK.Proof.Compute

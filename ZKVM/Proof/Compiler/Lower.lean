@@ -5,7 +5,7 @@ Number the finite control states and connect every exit to halt.
 The cost of a terminating block is its edge count plus one tick.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost
+open Uxn.ZK.Proof.Cost
 
 def initial (input : Bits) (r : Coins) (g : Oracle) : Config :=
   ⟨⟨input,[],[]⟩,r,g⟩

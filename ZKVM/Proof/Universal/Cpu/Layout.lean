@@ -37,10 +37,6 @@ def block (m : Nat) (a : Layout R n A) : Layout R (m*n) (Fin m → A) :=
   ((Equiv.arrowCongr finProdFinEquiv.symm (Equiv.refl R)).trans
     (Equiv.curry _ _ _)).trans (Equiv.piCongrRight fun _ => a)
 
-theorem bounds {d : Nat} [CommRing R] {x : Lane R[X] (m+n)} (h : Bounded d x) :
-    Bounded d (split (m := m) (n := n) x).1 ∧ Bounded d (split (m := m) (n := n) x).2 :=
-  ⟨fun _ => h _,fun _ => h _⟩
-
 end Layout
 
 open Layout
@@ -65,9 +61,7 @@ def Row.layout : Layout R Row.width (Row R) :=
     ⟨fun ⟨s,a,t⟩ => ⟨s,a,t⟩,fun row => (row.initial,row.slots,row.final),fun _ => rfl,fun _ => rfl⟩
 
 def Slot.read (a : Lane R 34) : Slot R := Slot.layout a
-def Row.read (a : Lane R 615) : Row R := Row.layout a
 
 theorem Slot.read_map (g : R → S) (a : Lane R 34) : read (g ∘ a) = (read a).map g := rfl
-theorem Row.read_map (g : R → S) (a : Lane R 615) : read (g ∘ a) = (read a).map g := rfl
 
 end Uxn.ZK.Proof.Universal.Cpu

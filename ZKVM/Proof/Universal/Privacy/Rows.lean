@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Privacy.Columns
-import ZKVM.Proof.Universal.FriSupport
 
 /-!
 The high quotient is independently masked. The low quotient can then

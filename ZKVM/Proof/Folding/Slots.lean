@@ -26,6 +26,4 @@ private theorem same {A B K : Type} [Field K] {x x' : A → K} {y y' : B → K}
   cases eq_of_heq eq
   rfl
 
-variable {b j h : Nat}
-
 end Uxn.ZK.Proof.Folding

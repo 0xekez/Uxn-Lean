@@ -104,9 +104,6 @@ unevaluated when the initial oracle has no addressable entries. -/
     let values := entries ix suffix
     ⟨fun j => if j < 2^32 then values[compact j]? else lookup ix (key suffix j)⟩
 
-def find (ix : Index) (data : Unit → Bits) : Nat → Option Bool :=
-  (page ix data).get
-
 private theorem compact_length (j : Nat) : (compact j).length = 33 + j / 2^32 := by
   change (Code.wordBits (BitVec.ofNat 32 j) ++
     (List.replicate (j / 2^32) true ++ [false])).length = _
@@ -130,9 +127,5 @@ theorem page_eq (t : History) (data : Unit → Bits) (j : Nat) :
   rw [page_lookup,indexed]
   rw [key,List.length_append,compact_length]
   omega
-
-theorem find_eq (t : History) (data : Unit → Bits) (j : Nat) :
-    find (index t) data j = t.lookup (key (data ()) j) :=
-  page_eq t data j
 
 end Uxn.ZK.Proof.Universal.Prior

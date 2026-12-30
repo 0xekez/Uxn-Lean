@@ -55,13 +55,4 @@ theorem Observed.extend {n : Nat} {s d : Bits} {g h : Oracle}
   rw [getElem?_pos d i (hi.trans_eq seen.1.symm)]
   exact ext _ _ ((seen.2 i hi).trans (getElem?_pos d i (hi.trans_eq seen.1.symm)))
 
-theorem Observed.unique {n : Nat} {s u d : Bits} {t : History} (a : Observed t n s d)
-    (b : Observed t n u d) (clean : ¬ Collision n t) : s = u := by
-  by_contra neq
-  apply clean
-  refine ⟨s,u,neq,?_⟩
-  intro i hi
-  have read := getElem?_pos d i (hi.trans_eq a.1.symm)
-  exact ⟨_,(a.2 i hi).trans read,(b.2 i hi).trans read⟩
-
 end Uxn.ZK.Proof.RO.Block

@@ -58,5 +58,4 @@ theorem prior_link :
   by_cases eq : j.val = 0 <;> simp only [eq,dif_pos,dite_false]
   · simp [MemoryAir.Link.honest,MemoryAir.Less.honest,Cpu.Air.liftBit,seed,funext_iff]
 
-
 end Uxn.ZK.Proof.Universal.Producer.Peripherals

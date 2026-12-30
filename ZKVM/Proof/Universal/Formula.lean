@@ -44,7 +44,4 @@ variable {k : Nat} {v : (i : I) → Fin k → (f i).K}
 def wires (ok : Known u f (fun i => List.ofFn (v i))) (j : Fin k) : Term r :=
   ⟨fun i => v i j,ok.lookup r.width (fun _ => j) (Count.const u j.val)⟩
 
-theorem wired (ok : Known u f (fun i => List.ofFn (v i))) (i : I) :
-    atInput r i ∘ wires r ok = v i := rfl
-
 end Uxn.ZK.Proof.Universal.GateMachine

@@ -52,34 +52,4 @@ theorem gap (space : 4*n*(s+1) ≤ 2^h) (ok : v.Honest w) :
     Nat.mul_assoc] at bound
   exact bound
 
-open Fri.Budget
-open private nextBound from ZKVM.Proof.Universal.Random
-
-private theorem programmed {cap : Size.Cap} {older : List Layer} {g : Oracle}
-    {d : Draft} (reply : Bits)
-    (fits : cap.Fits n label (send n older d g).1) :
-    cap.Fits n label (program n older d reply g).1 :=
-  ⟨fits.id,fits.height,fits.root,fits.path,fits.data,fits.extra⟩
-
-theorem simulator_size (bits : Coins) (g : Oracle) :
-    (Serial.encode label (v.simulate label bits g).1).size ≤ v.cap := by
-  let r := Circuit.random n c h k l s bits
-  let x := blanks r
-  let d := choose n c h k l s bits
-  refine nextBound g [] 0 (scalarExtra n c h) (first x) (r.salt 0) (Circuit.salt_size bits 0)
-    (tag := label) (.inl rfl) (fun p => Circuit.commitThen n [p]
-      (Circuit.draft 1 (scalarExtra n c h) [] (second x) (r.salt 1)) fun a =>
-        final v (r.salt 2) p a d (draw v r x ((FieldAt c h).read p.reply)
-          ((FieldAt c h).read a.reply) d)) ?_
-  intro p g' hp
-  let view (a : Layer) := draw v r x ((FieldAt c h).read p.reply) ((FieldAt c h).read a.reply) d
-  refine nextBound g' [p] 1 (scalarExtra n c h) (second x) (r.salt 1) (Circuit.salt_size bits 1)
-    (tag := []) (.inr rfl) (fun a => final v (r.salt 2) p a d (view a)) ?_
-  intro a g'' ha
-  let packed := Circuit.pack (view a).columns (view a).mask
-  have fits := row_sent g'' [a,p] 2 (mixExtra n c h (k+l) s) packed (r.salt 2)
-    (Circuit.salt_size bits 2) (label := label) (tag := []) (.inr rfl)
-  rw [final,Uxn.ZK.Proof.View.run_bind]
-  exact Fri.Budget.prove v _ _ ⟨hp,ha,programmed label d fits⟩
-
 end Uxn.ZK.Proof.Universal.Privacy

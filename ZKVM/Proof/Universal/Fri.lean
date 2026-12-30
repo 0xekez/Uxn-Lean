@@ -35,12 +35,4 @@ theorem Sent.accept (sent : a.Sent h older w z g) (count : older.length = p)
   rw [transcript,verify_finish _ sent.ready]
   exact congrArg (·,g) pass
 
-theorem prove_verify (a : Plan f n p h) (count : older.length = p)
-    (ready : Ready n g older) (sizes : a.Fits older)
-    (code : w ∈ rs (a.domain.points h) (degree 0 h))
-    (localOk : ∀ i, a.Holds (entries older) i (w i)) :
-    let out := a.prove older w g
-    Protocol.verify n a.test out.1 out.2 = (true,out.2) := by
-  exact (a.sent h (le_refl _) w ready code).accept count sizes code localOk
-
 end Uxn.ZK.Proof.Universal.Fri.Plan

@@ -10,22 +10,10 @@ query schedule. Position zero denotes the most recent message.
 namespace Uxn.ZK.Proof.Protocol
 open RO
 
-structure Query where
-  position : Nat
-  height : Nat
-  tree : Nat
-  index : Merkle.Index height
-
 structure Packet extends Query where
   path : Merkle.Path height
 
-structure Answer extends Query where
-  data : Bits
-
 def Packet.answer (p : Packet) : Answer := ⟨p.toQuery,p.path.data⟩
-
-def Answer.Valid (xs : List Entry) (a : Answer) :=
-  ∃ e, xs[a.position]? = some e ∧ e.rows a.index = a.data
 
 def Packet.check (n : Nat) (cs : List Commit) (p : Packet) : Read Bool := do
   let some c := cs[p.position]? | return false

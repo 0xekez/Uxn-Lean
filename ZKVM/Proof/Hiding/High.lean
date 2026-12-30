@@ -1,4 +1,5 @@
 import ZKVM.Proof.Hiding.Response
+import ZKVM.Proof.RO.Coins
 
 /-!
 The simulator samples a degree < M polynomial for the high

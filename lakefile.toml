@@ -1,6 +1,6 @@
 name = "uxn"
 version = "0.1.0"
-defaultTargets = ["uxn"]
+defaultTargets = ["uxn", "ZKVM", "zk-transparent"]
 
 [[require]]
 name = "mathlib"
@@ -16,6 +16,7 @@ name = "Uxn"
 
 [[lean_lib]]
 name = "ZKVM"
+globs = ["ZKVM", "ZKVM.+"]
 
 [[lean_lib]]
 name = "ProgramProofs"
@@ -29,5 +30,5 @@ name = "test-worker"
 root = "tests.Worker"
 
 [[lean_exe]]
-name = "zk-scale"
-root = "ZKVM.Main"
+name = "zk-transparent"
+root = "ZKVM.Transparent.Cli"

@@ -77,30 +77,4 @@ theorem extract {x : PublicInput} {y : PublicOutput}
   rw [table,List.map_ofFn,List.map_ofFn]
   rfl
 
-/-- All choices of the auxiliary matrix share the same exceptional set. -/
-theorem implication {x : PublicInput} (y : PublicOutput)
-    (height : bootClockBits x ≤ h) (wide : 33+h ≤ (FieldAt c h).width) (b : Before c h) :
-    ∃ bad : Finset (Scalar c h), bad.card ≤ 2^h ∧ ∀ z ∉ bad, ∀ a : After c h,
-      (layout c h z).air.Valid (Fin.append b a) → FrontOK b x y → ∃ t, execution.valid x y t := by
-  obtain ⟨bad,bound,safe⟩ := (test b).exceptions
-  rw [test_size] at bound
-  exact ⟨bad,bound,fun z ok _ pass front => extract height wide front pass (safe z ok)⟩
-
-/-- The projection to the memory columns must be fixed before the
-memory challenge. The remaining layout can use arbitrary extra columns. -/
-theorem binding {n s : Nat} (v : Circuit n c h k l s) {x : PublicInput} (y : PublicOutput)
-    (height : bootClockBits x ≤ h) (wide : 33+h ≤ (FieldAt c h).width)
-    (budget : 2^h ≤ 2^(2*n + scalarExtra n c h))
-    (project : Matrix c h k → Before c h)
-    (parts : ∀ b z a, (v.gates z).Valid (Fin.append b a) →
-      FrontOK (project b) x y ∧ ∃ aux : After c h,
-        (layout c h z).air.Valid (Fin.append (project b) aux)) :
-    v.Binding (∃ t, execution.valid x y t) := by
-  intro b
-  obtain ⟨bad,small,ok⟩ := implication y height wide (project b)
-  refine ⟨bad,small.trans budget,?_⟩
-  intro z safe a valid
-  obtain ⟨front,aux,pass⟩ := parts b z a valid
-  exact ok z safe aux pass front
-
 end Uxn.ZK.Proof.Universal.AdjacentAir.Memory

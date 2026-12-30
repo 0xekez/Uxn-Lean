@@ -1,4 +1,5 @@
 import ZKVM.Proof.OracleMachine.Iterate
+import ZKVM.Proof.RO.Digest
 
 /-! Exactly the batch digest used in the Merkle and Fiat–Shamir protocols. -/
 namespace Uxn.ZK.Proof.Stream

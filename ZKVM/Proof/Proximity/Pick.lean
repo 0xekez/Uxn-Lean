@@ -1,5 +1,4 @@
-import ZKVM.Proof.Proximity.Schedule
-import ZKVM.Proof.Protocol.Verify
+import ZKVM.Proof.Proximity.Queries
 import ZKVM.Proof.Protocol.Finish
 
 /-!
@@ -9,28 +8,6 @@ by the soundness theorem for authenticated answers.
 -/
 namespace Uxn.ZK.Proof.Proximity
 open Protocol RO
-
-def requestAt {l : Nat} (pos : Nat) (i : Merkle.Index l) (a : Answer) :=
-  a.position == pos && List.ofFn a.index == List.ofFn i
-
-def lookup {l : Nat} (as : List Answer) (pos : Nat) (i : Merkle.Index l) :=
-  (as.find? (requestAt pos i)).map Answer.data
-
-variable {l : Nat} {es : List Entry} {as : List Answer} {d : Bits}
-    {pos : Nat} {i : Merkle.Index l}
-
-theorem authenticated (valid : ∀ a ∈ as, Answer.Valid es a) (got : lookup as pos i = some d) :
-    ∃ e, es[pos]? = some e ∧ e.rows i = d := by
-  obtain ⟨a,hit,rfl⟩ := Option.map_eq_some_iff.mp got
-  obtain ⟨e,atIndex,agrees⟩ := valid a (List.mem_of_find?_eq_some hit)
-  have ok := List.find?_some hit
-  simp only [requestAt,Bool.and_eq_true,beq_iff_eq] at ok
-  obtain ⟨rfl,eq⟩ := ok
-  have size := congrArg List.length eq
-  simp only [List.length_ofFn] at size
-  subst l
-  obtain rfl := List.ofFn_injective eq
-  exact ⟨e,atIndex,agrees⟩
 
 def resize {l : Nat} (k : Nat) (i : Merkle.Index l) : Merkle.Index k :=
   fun j => if h : j.val < l then i ⟨j.val,h⟩ else false
@@ -49,13 +26,6 @@ theorem answer_valid {ls : List Layer} (p : Pick ls) :
     rw [List.getElem?_map,List.getElem?_eq_getElem p.position.isLt]
     rfl
   · simp [entry,Pick.packet,Packet.answer,resize_same]
-
-structure Address where
-  position : Nat
-  height : Nat
-  index : Merkle.Index height
-
-def address {b : Nat} (j : Nat) (i : Position b j) : Address := ⟨j,j+(b+3),i⟩
 
 def Depths (b h : Nat) (ls : List Layer) :=
   ∀ j < h, ∃ l, ls[j]? = some l ∧ l.height = j+1+(b+3)

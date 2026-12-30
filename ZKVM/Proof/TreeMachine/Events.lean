@@ -1,4 +1,5 @@
 import ZKVM.Proof.TreeMachine.Order
+import ZKVM.Proof.RO.OracleTree
 
 /-!
 After each leaf, merge exactly those pending pairs whose right subtree

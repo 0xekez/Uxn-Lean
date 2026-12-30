@@ -1,10 +1,9 @@
+import ZKVM.Proof.RO.Index
 import ZKVM.Proof.RO.NodeHash
 
 /-! Bottom-up verification. The index is fixed by the caller. The
 proof carries one sibling for each level, with no direction flags. -/
 namespace Uxn.ZK.Proof.RO.Merkle
-
-abbrev Index (h : Nat) := Fin h → Bool
 
 inductive Path : Nat → Type where
   | leaf (data : Bits) : Path 0
@@ -57,26 +56,5 @@ theorem supported (n id : Nat) (i : Index h) (p : Path h) (a : Oracle) :
     let node := join (i 0) below.1 sibling
     have ext := ((Block.digest_reads n (frame n id node)).stable below.2).1
     exact ⟨below.1,(ih j).extend ext,recorded n id node below.2⟩
-
-private theorem join_inj {side : Bool} {a b c d : Bits} (same : join side a b = join side c d) :
-    a = c ∧ b = d := by
-  cases side <;> simp [join] at same <;> simp [same]
-
-theorem Supported.unique {t : History} (left : Supported t n id i p d)
-    (right : Supported t n id i q d) (clean : ¬ Block.Collision n t) : p = q := by
-  induction p generalizing d with
-  | leaf data =>
-    cases q with
-    | leaf other =>
-      have eq := Recorded.unique left right clean
-      cases eq
-      rfl
-  | next child sibling ih =>
-    cases q with
-    | next child' sibling' =>
-      obtain ⟨x,hx,a⟩ := left
-      obtain ⟨y,hy,b⟩ := right
-      obtain ⟨rfl,rfl⟩ := join_inj (a.unique b clean)
-      exact congrArg (Path.next · sibling) (ih hx hy)
 
 end Uxn.ZK.Proof.RO.Merkle

@@ -8,7 +8,7 @@ bound on transitions excludes the last halt. A single additional
 factor of two pays for it, including on empty inputs.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost Realization
+open Uxn.ZK.Proof.Cost Realization
 
 abbrev Program := Block Unit
 abbrev Answer := Option Bits × Oracle

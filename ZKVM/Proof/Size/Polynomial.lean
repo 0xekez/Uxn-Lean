@@ -1,5 +1,5 @@
-import Mathlib.Algebra.Order.Ring.Nat
 import ZKVM.Proof.Logic.Size
+import Mathlib.Algebra.Order.Ring.Nat
 
 /-! Polynomial bounds uniform in the program, arguments and output.
 Only the security parameter and logSteps enter the base. -/

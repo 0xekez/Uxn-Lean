@@ -103,15 +103,5 @@ theorem complete (f : Binary) (r : Regs) (xs : List Access) (t : Retire)
     hr,hb,Aux.correct,(transaction_iff _ _ _).mp h]
   exact ⟨⟨⟨⟨r,rfl⟩,window xs,rfl⟩,rfl⟩,rfl⟩
 
-private def zeroRegs : Regs := ⟨0,0,0,0,none,0⟩
-
-/-- A legal BRK transaction used in disabled rows. -/
-def dummy (f : Binary) : Body f.K :=
-  honest f zeroRegs [⟨.ram 0,0,0⟩] ⟨{zeroRegs with pc := 1},true,[]⟩
-
-theorem dummy_valid (f : Binary) : Vanish (dummy f).residuals := by
-  unfold dummy
-  exact complete f _ _ _ (.read .done)
-
 end Body
 end Uxn.ZK.Proof.Universal.Cpu

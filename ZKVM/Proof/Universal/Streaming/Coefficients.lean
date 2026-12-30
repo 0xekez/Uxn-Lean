@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Engine
-import ZKVM.Proof.Universal.WordTransform
 import ZKVM.Proof.Universal.Streaming.WordPoint
 
 /-! Keep normalized coefficients in two trees per trace column. -/
@@ -42,15 +41,5 @@ theorem dense_join (p : Setup c h) (x : Coefficients c h k) (y : Coefficients c 
   apply Vector.ext
   intro i hi
   rw [dense,together,Vector.getElem_ofFn,Vector.getElem_ofFn,join,Vector.getElem_ofFn,eq]
-
-def projected (p : Setup c h) (u : Coefficients c h k) (i : Point h) : Vector (Scalar c h) k :=
-  let t := p.targets.get (select i)
-  let path := PointPlan.path t.1 (localIndex i)
-  Stripe.generate fun j => PointPlan.wordRead t.2 path u[j.val].1 u[j.val].2
-
-theorem projected_get (p : Setup c h) (u : Coefficients c h k) (i : Point h) (j : Fin k) :
-    (projected p u i)[j.val] = board (dense p u) j i := by
-  simp only [projected,Stripe.generate_eq,Vector.getElem_ofFn,PointPlan.wordRead_eq,PointPlan.read_eq,
-    board,dense,Table.get_build,transform]
 
 end Uxn.ZK.Proof.Universal.Streaming

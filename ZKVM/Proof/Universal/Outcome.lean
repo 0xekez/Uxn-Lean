@@ -83,7 +83,6 @@ theorem deliver_result (v t : Byte) (k : Console.Resume)
   · rw [Console.deliver,if_neg (by simpa using ok)]
     exact ⟨trivial,⟨rfl,⟨rfl,rfl⟩,rfl⟩⟩
 
-
 theorem argument_result (i j : Nat) (ok : Route exit a b eof ⟨r,.poll (.arg i j)⟩ arm) :
     Conforms ((typed K d true (some (⟨r,.poll (.arg i j)⟩,eof)) a b).destination x.args.isEmpty arm)
       exit ⟨r,.poll (.arg i j)⟩ eof b arm

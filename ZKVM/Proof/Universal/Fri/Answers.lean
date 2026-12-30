@@ -46,9 +46,6 @@ variable {xs : Entries} {as : List Answer} {get : Fetch} {qs : List Address}
 theorem valid (ok : ∀ x ∈ as, Answer.Valid xs x) : Valid xs (openings as) :=
   fun _ _ got => authenticated ok got
 
-theorem Covered.of_subset {qs' : List Address} (all : Covered get qs) (sub : qs' ⊆ qs) :
-    Covered get qs' := fun a mem => all a (sub mem)
-
 def shift (k : Nat) (a : Address) : Address := {a with position := k+a.position}
 
 theorem Valid.drop (ok : Valid xs get) (k : Nat) :
@@ -86,14 +83,5 @@ theorem Covered.read_all (enough : Covered get qs) (ok : Valid xs get) :
     obtain ⟨d,hit⟩ := Option.isSome_iff_exists.mp (enough a (.head _))
     rw [List.mapM_cons,List.map_cons,hit,ok.read hit,ih (fun a m => enough a (.tail _ m))]
     rfl
-
-def Sized (ls : List Layer) (qs : List Address) :=
-  ∀ a ∈ qs, ∃ l, ls[a.position]? = some l ∧ l.height = a.height
-
-theorem delivered {ls : List Layer} (sized : Sized ls qs) :
-    Covered (openings (answers ls qs)) qs := by
-  intro a mem
-  obtain ⟨l,found,depth⟩ := sized a mem
-  exact Proximity.delivered mem found depth
 
 end Uxn.ZK.Proof.Universal.Fri

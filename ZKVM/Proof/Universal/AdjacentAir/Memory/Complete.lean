@@ -102,13 +102,4 @@ theorem complete (height : bootClockBits x ≤ h) (fits : Padding.Fits x rs)
     (layout c h z).air.Valid (Fin.append t.before (t.after z)) :=
   (prepare h x rs).valid (Prepared.correct height fits) rom consistent z
 
-theorem honest (a : Run) (height : bootClockBits a.input ≤ h) (z : Scalar c h) :
-    let t := witness c h a.input (trace cpu a.input a.stdin).rows
-    FrontOK t.before a.input a.output ∧
-      (layout c h z).air.Valid (Fin.append t.before (t.after z)) := by
-  obtain ⟨rom,ticks,chain,perm⟩ := execution.honest a
-  have fits := Padding.trace_fits a.input a.stdin
-  exact ⟨⟨rom,_,ticks,fits.2,linked c h _ _⟩,
-    complete height fits rom (sort_correct.2.2 _ _ _ perm chain) z⟩
-
 end Uxn.ZK.Proof.Universal.AdjacentAir.Memory

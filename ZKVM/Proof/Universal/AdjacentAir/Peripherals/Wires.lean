@@ -6,34 +6,6 @@ namespace Uxn.ZK.Proof.Universal.AdjacentAir
 open Geometry Cpu.Air
 variable {K : Type} [Field K] {c h a d k l m n : Nat}
 
-def Block.rewire (b : Block K k d a) (w : Fin k → Fin n) : Block K n d a where
-  run x r := b.run x (r ∘ w)
-  count := b.count
-  bounded _ _ := b.bounded _ _
-  degree p low := b.degree (p ∘ w) (fun _ => low _)
-
-def Port.rewire (p : Port K k l) (w : Fin k → Fin n) : Port K n l where
-  run r := p.run (r ∘ w)
-  degree _ r low := p.degree _ (r ∘ w) (fun _ => low _)
-
-def Layout.rewire (v : Layout c h k l) (w : Fin k → Fin n) : Layout c h n l :=
-  ⟨v.body.rewire w,v.entry.rewire w,v.exit.rewire w,v.input.rewire w,v.output.rewire w⟩
-
-theorem Layout.rewire_valid (v : Layout c h k l) (w : Fin k → Fin n) (t : Matrix c h n) :
-    (v.rewire w).air.Valid t ↔ v.air.Valid (t ∘ w) := by
-  rw [Layout.valid_iff,Layout.valid_iff]
-  rfl
-
-theorem Layout.rewire_count (v : Layout c h k l) (w : Fin k → Fin n) :
-    (v.rewire w).count = v.count := rfl
-
-theorem Layout.combine_count (v : Layout c h k l) (u : Layout c h k m) :
-    (v.combine u).count ≤ v.count + u.count := by
-  change max (v.body.count+u.body.count+(v.entry.count+u.entry.count)+
-    (v.exit.count+u.exit.count)) (l+m) ≤ _
-  unfold Layout.count
-  omega
-
 namespace Peripherals
 
 def coreWire (h k : Nat) : Fin k → Fin (width h k) := Fin.castAdd (Memory.width h+1)

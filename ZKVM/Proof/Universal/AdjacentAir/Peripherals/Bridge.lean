@@ -62,8 +62,6 @@ def bridge : Layout c h (width h k) 0 where
   input := Port.pick Fin.elim0
   output := Port.pick Fin.elim0
 
-theorem bridge_count : (bridge v).count = 36 := rfl
-
 def Copied (m : Matrix c h k) (b : Memory.Before c h) :=
   ∀ i : Fin (2^h), Padding.base x h ≤ i.val →
     v.slot.map (read m i) = (Memory.fields b i).slot

@@ -1,4 +1,4 @@
-import ZKVM.ZK
+import ZKVM.Proof.History
 
 /-!
 A halted computation is independent of the remaining fuel. In
@@ -6,7 +6,7 @@ particular a verifier that finishes with a rejection cannot have
 accepted at any earlier time.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost
+open Uxn.ZK.Proof.Cost
 
 theorem halted {p : Machine} {mode : Access} {i : Fin p.states}
     {s : Cost.Stack → Bits} {r : Coins} {g h : Oracle} {y : Bits} {k t : Nat}

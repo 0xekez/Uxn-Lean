@@ -18,14 +18,6 @@ theorem choose_bit {f : Option Bool → Routine Unit} {b : Bool}
 
 def branch (p q : Routine Unit) := choose (fun b => if b.getD false then p else q)
 
-theorem branch_true (h : p.Carries (frame x) n y) (q : Routine Unit) :
-    (p.branch q).Carries (frame (true::x)) (2+n) y :=
-  choose_bit (f := fun b => if b.getD false then p else q) (b := true) h
-
-theorem branch_false (p : Routine Unit) (h : q.Carries (frame x) n y) :
-    (p.branch q).Carries (frame (false::x)) (2+n) y :=
-  choose_bit (f := fun b => if b.getD false then p else q) (b := false) h
-
 private def dispatch (b : Option Bool) : Unit ⊕ Unit :=
   if b.getD false then .inl () else .inr ()
 

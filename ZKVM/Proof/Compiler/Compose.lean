@@ -6,7 +6,7 @@ Sequence and iterate blocks by rewiring edges. Branch selection
 and loop re-entry have no hidden tick or random-bit cost.
 -/
 namespace Uxn.ZK.Proof.Compiler.Block
-open Cost
+open Uxn.ZK.Proof.Cost
 variable {A B : Type} {mode : Access} {c d e : Config} {n m : Nat} {a : A} {b : B}
 
 section Map

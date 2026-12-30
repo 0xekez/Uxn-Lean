@@ -67,24 +67,4 @@ structure Public (e : Source I) (u : Env I) (v : Circuits n c h k l s)
     Batch.Column b (F (c ∘ g) (h ∘ g))
       (fun i => (fake (v (g i)) (r (g i)) (a i) (z i) (d (g i))).top)
 
-variable {e : Source I} {u : Env I} {v : Circuits n c h k l s}
-    {t : Witness c h k l} {r : Randomness c h k l s} {d : I → Bits}
-    {J : Type} {a : Source J} {z : Env J} {f : J → I}
-
-theorem Private.pull (p : Private e u v t r) (link : Link e a f)
-    (access : Compute.Access u z f) :
-    Private a z (fun j => v (f j)) (fun j => t (f j)) (fun j => r (f j)) where
-  base := p.base.pull link
-  aux g x l sub read := p.aux (f ∘ g) x (link.trans l) sub (access.trans read)
-  pieces g x y l sub read := p.pieces (f ∘ g) x y (link.trans l) sub (access.trans read)
-  top g x y bits l sub read := p.top (f ∘ g) x y bits (link.trans l) sub (access.trans read)
-
-theorem Public.pull (p : Public e u v r d) (link : Link e a f)
-    (access : Compute.Access u z f) :
-    Public a z (fun j => v (f j)) (fun j => r (f j)) (d ∘ f) where
-  base := p.base.pull link
-  aux := p.aux.pull link
-  pieces g x y l sub read := p.pieces (f ∘ g) x y (link.trans l) sub (access.trans read)
-  top g x y l sub read := p.top (f ∘ g) x y (link.trans l) sub (access.trans read)
-
 end Uxn.ZK.Proof.Universal.Producer

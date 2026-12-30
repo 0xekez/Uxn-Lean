@@ -6,7 +6,7 @@ There is no requirement that a query be new, or that the program
 read a whole reply at once. This counts calls, not machine steps.
 -/
 namespace Uxn.ZK.Proof.RO
-open Cost
+open Uxn.ZK.Proof.Cost
 
 inductive Reads : Nat → Read α → Prop
   | result (a : α) (n : Nat) : Reads n (pure a)

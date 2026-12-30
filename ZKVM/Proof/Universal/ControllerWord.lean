@@ -1,3 +1,4 @@
+import ZKVM.Proof.FixedMachine.Register
 import ZKVM.Proof.Universal.ControllerBase
 import ZKVM.Proof.Universal.ControllerPorts
 import ZKVM.Proof.Universal.Cpu.PageMachine

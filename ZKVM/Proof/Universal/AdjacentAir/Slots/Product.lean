@@ -120,16 +120,6 @@ theorem Valid.decode {v : Fin 16 → Row R} (ok : Valid v) :
   rw [ok.shared_eq i,ok.acc_eq,bit,(ok.1 i).2.2]
   simp only [encode,advice,← ok.out_eq]
 
-theorem valid_iff (v : Fin 16 → Row R) :
-    Valid v ↔ ∃ x y w, Vanish (Cpu.Air.Mul.residuals x y w) ∧ v = encode x y w := by
-  constructor
-  · intro ok
-    refine ⟨_,_,_,(encode_iff ..).mp ?_,ok.decode⟩
-    rw [← ok.decode]
-    exact ok
-  · rintro ⟨x,y,w,pass,rfl⟩
-    exact (encode_iff ..).mpr pass
-
 /-- Direct witness construction from the operand bits avoids computing
 earlier rows when extracting one physical row. -/
 def honest (f : Binary) (x y : Word) (i : Fin 16) : Row f.K where
@@ -145,8 +135,5 @@ theorem honest_eq (f : Binary) (x y : Word) :
   have ok := (Cpu.Air.Mul.correct f x y _).mpr rfl
   simp only [honest,encode,Cpu.Air.Mul.product f x y _ ok,(Cpu.Air.Mul.stages_honest f x y i.val i.isLt.le).2]
   rfl
-
-theorem honest_valid (f : Binary) (x y : Word) : Valid (honest f x y) := by
-  rw [honest_eq,encode_iff,Cpu.Air.Mul.correct]
 
 end Uxn.ZK.Proof.Universal.AdjacentAir.Slots.Product

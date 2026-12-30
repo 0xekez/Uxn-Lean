@@ -1,5 +1,5 @@
 import ZKVM.Proof.Universal.AdjacentAir.Memory.Binding
-import ZKVM.Proof.Universal.Prover
+import ZKVM.Proof.Universal.Witness
 
 /-!
 The two witness stages share dense arrays of padded accesses and their

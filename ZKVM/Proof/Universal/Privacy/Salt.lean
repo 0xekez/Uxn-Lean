@@ -46,9 +46,6 @@ noncomputable def salt (i : Leaf h) : Lens (VectorBits m) (VectorBits (3*n)) :=
   coordinates (saltBit n c h (k+l) s i) (fun _ _ eq => (saltBit_inj eq).2)
     (fun p => (saltBit_lt i p).trans_le cap)
 
-theorem salt_get (x : VectorBits m) (i : Leaf h) :
-    List.ofFn ((salt cap i).get x) = (Circuit.random n c h k l s (tape x)).salt i.1 i.2 := rfl
-
 theorem salt_others (i j : Leaf h) (ne : i ≠ j) (x : VectorBits m) (v : VectorBits (3*n)) :
     (salt cap j).get ((salt cap i).put x v) = (salt cap j).get x := by
   funext p

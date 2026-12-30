@@ -1,5 +1,5 @@
+import ZKVM.Proof.FixedMachine.Register
 import ZKVM.Proof.Universal.ControllerShrink
-import ZKVM.Proof.SignalMachine.Index
 
 /-! The argument cursor changes by one, stays unchanged or resets
 to zero. These updates use little-endian arithmetic on d-bit words,

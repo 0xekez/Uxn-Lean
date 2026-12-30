@@ -90,9 +90,4 @@ theorem honest (height : bootClockBits x ≤ h) {b : Memory.Before c h}
   rw [Padding.prefix_at rs height n.val lt,Option.getD_some] at eq
   exact eq
 
-theorem witness (height : bootClockBits x ≤ h) (rs : List Sample) (z : Scalar c h) :
-    let t := Memory.witness c h x rs
-    (layout c h x (Memory.columns h).slot).air.Valid (Fin.append t.before (t.after z)) :=
-  honest height (Memory.linked c h x rs) _
-
 end Uxn.ZK.Proof.Universal.AdjacentAir.BootSlots

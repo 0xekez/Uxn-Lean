@@ -103,7 +103,6 @@ def step (cpu : Cpu) (empty : Bool) (get : Nat → Nat → Cell) (s : State) : B
     .write (.port Port.Console.read) b (.write (.port Port.Console.type) k (.done (deliver s.regs next)))
   | .poll next => .read (.port Port.System.state) fun status => .done (poll get s.regs status next)
 
-
 theorem argument_eq (args : List String) (i j : Nat) (status : Byte) :
     (argument i j (lookup args i j) status).expand args =
       let rest := args.drop (i+1)

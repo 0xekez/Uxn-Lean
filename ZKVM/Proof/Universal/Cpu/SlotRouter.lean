@@ -92,11 +92,6 @@ theorem typed_iff (size : xs.length ≤ 13) (hu : ∀ i j, u i j = Slot.encode R
   · rintro ⟨m,v,d,x,y,t,hs,w⟩
     exact (valid_iff size hu hs).mpr w
 
-theorem complete (size : xs.length ≤ 13) (hu : ∀ i j, u i j = Slot.encode R xs[j.val]?)
-    (m : Mode) (v d x y t : Byte) :
-    Valid u (fun _ => Signals.encode R m v d x y t) (advice R xs) (result R m xs v d x y t) :=
-  (valid_iff size hu (fun _ => rfl)).mpr ⟨rfl,rfl⟩
-
 end
 
 end Uxn.ZK.Proof.Universal.Cpu.SlotRouter

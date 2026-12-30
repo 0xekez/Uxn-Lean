@@ -1,5 +1,4 @@
 import ZKVM.Proof.Universal.Relay.Host
-import ZKVM.Proof.Universal.Relay.Peripheral
 import ZKVM.Proof.Universal.GateMachine.Core
 
 namespace Uxn.ZK.Proof.Universal.GateMachine

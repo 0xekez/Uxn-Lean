@@ -1,5 +1,5 @@
 import ZKVM.Proof.Proximity.Amplify
-import ZKVM.Proof.Protocol.Rule
+import ZKVM.ZK
 
 namespace Uxn.ZK.Proof.Proximity
 

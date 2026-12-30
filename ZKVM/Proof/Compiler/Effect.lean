@@ -5,13 +5,9 @@ Basic edges. Read-only queries only ask for unprogrammed bits. The
 simulator also has the operation that supplies a bit on a miss.
 -/
 namespace Uxn.ZK.Proof.Compiler
-open Cost
+open Uxn.ZK.Proof.Cost
 
 def advance (n : Nat) (r : Coins) : Coins := fun i => r (n+i)
-
-@[simp] theorem advance_zero (r : Coins) : advance 0 r = r := by
-  funext i
-  simp [advance]
 
 theorem advance_add (n m : Nat) (r : Coins) :
     advance (n+m) r = advance m (advance n r) := by

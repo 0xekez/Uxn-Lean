@@ -1,5 +1,4 @@
 import ZKVM.Proof.OracleMachine.Digest
-import ZKVM.Proof.Hiding.High
 
 /-! Program the selected challenge. A prior entry always wins, even
 when its value disagrees with the desired bit. -/

@@ -13,9 +13,6 @@ def summary (p : Port (Scalar c h) k l) (z : Scalar c h) (b : Matrix c h k) :=
 
 abbrev lower {K : Type} (a : Fin 14 → K) := a ∘ Fin.castAdd 6 (n:=8)
 
-theorem left {K : Type} (b : Fin k → K) (a : Fin 14 → K) :
-    Fin.append b a ∘ front k = b := funext (Fin.append_left _ _)
-
 theorem right {K : Type} (b : Fin k → K) (a : Fin 14 → K) :
     Fin.append b a ∘ eight k = lower a := funext fun _ => Fin.append_right _ _ _
 

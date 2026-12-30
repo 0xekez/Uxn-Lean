@@ -1,4 +1,3 @@
-import ZKVM.Proof.DrawMachine.Program
 import ZKVM.Proof.SourceMachine.Parse
 
 /-!

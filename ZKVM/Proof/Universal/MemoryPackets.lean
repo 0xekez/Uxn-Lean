@@ -54,35 +54,6 @@ theorem encode_injOn (f : Binary) {h : Nat} (fits : 33 + h ≤ f.width) :
   rw [Nat.testBit_lt_two_pow (((pack_lt_iff x h).mpr hx).trans_le bound),
     Nat.testBit_lt_two_pow (((pack_lt_iff y h).mpr hy).trans_le bound)]
 
-/-- The top coordinate really is needed. For zero clock bits it separates
-RAM zero from the working stack. With a positive clock width it separates
-two visits to RAM zero. -/
-theorem encode_injOn_iff (f : Binary) (h : Nat) :
-    Set.InjOn (encode f) {e | e.2 < 2^h} ↔ 33 + h ≤ f.width := by
-  refine ⟨fun inj => ?_,encode_injOn f⟩
-  by_contra short
-  have high : ∃ e : Entry, pack e = 2^(32+h) := by
-    cases h with
-    | zero => exact ⟨(⟨.wst 0,0,0⟩,0),rfl⟩
-    | succ k =>
-      refine ⟨(⟨.ram 0,0,0⟩,2^k),?_⟩
-      rw [show 32 + (k + 1) = 33 + k by omega,Nat.pow_add]
-      simp [pack,Loc.code]
-      omega
-  obtain ⟨e,top⟩ := high
-  have bound : e.2 < 2^h := by
-    rw [← pack_lt_iff,top]
-    exact Nat.pow_lt_pow_right (by decide) (by omega)
-  let low : Entry := (⟨.ram 0,0,0⟩,0)
-  have zero : pack low = 0 := by simp [low,pack,Loc.code]
-  have same : encode f e = encode f low := by
-    apply congrArg f.encode
-    funext i
-    rw [top,zero,Nat.testBit_two_pow_of_ne (by omega),Nat.zero_testBit]
-  have eq : e = low := inj bound (Nat.two_pow_pos h) same
-  rw [← eq] at zero
-  exact (Nat.two_pow_pos (32+h)).ne' (top.symm.trans zero)
-
 variable {K : Type} [Field K]
 
 /-- A single forward scan of each column, with no polynomial allocation. -/

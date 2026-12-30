@@ -1,4 +1,4 @@
-import ZKVM.Proof.RO.Freeze
+import ZKVM.Proof.RO.References
 import ZKVM.Proof.RO.OraclePath
 
 /-!
